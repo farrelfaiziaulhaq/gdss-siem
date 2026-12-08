@@ -910,7 +910,8 @@ td.kode,
   font-size: 0.8125rem;
   white-space: nowrap;
 }
-.angka-kanan { text-align: right; padding-right: 0; }
+.angka-kanan { text-align: right; }
+.angka-kanan:last-child { padding-right: 0; }
 .angka-tengah { text-align: center; }
 td.total { font-weight: 700; white-space: nowrap; }
 tr.juara th,
@@ -986,6 +987,9 @@ tr.juara td.total {
   background: var(--surface-subtle);
   border: 1px solid var(--glass-border);
   color: var(--ink);
+}
+:root[data-theme="light"] .btn.sekunder {
+  background: rgba(255, 255, 255, 0.92);
 }
 .btn.penuh { width: 100%; }
 
@@ -1094,6 +1098,12 @@ input:focus {
   gap: 0.45rem;
   margin-top: 0.5rem;
 }
+.baris-demo-akun {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.45rem;
+  align-items: stretch;
+}
 .btn-demo {
   font: inherit;
   min-height: 46px;
@@ -1101,7 +1111,8 @@ input:focus {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 0.75rem;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
   background: var(--surface-subtle);
   border: 1px solid var(--glass-border);
   border-radius: 12px;
@@ -1113,6 +1124,70 @@ input:focus {
 .btn-demo:hover {
   background: var(--hover);
   border-color: var(--line-strong);
+}
+.btn-demo-cepat {
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  min-height: 46px;
+  padding: 0 0.85rem;
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass);
+  color: var(--indigo-ink);
+  white-space: nowrap;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.btn-demo-cepat:hover:not(:disabled) {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.status-db-kapsul {
+  margin-top: 0.35rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--glass-border);
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+}
+.pemisah-titik {
+  color: var(--muted);
+}
+
+.skenario-demo-blok {
+  margin-top: 0.9rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--line);
+}
+.skenario-label {
+  margin: 0 0 0.45rem;
+}
+.skenario-grup {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 0.4rem;
+}
+.btn-skenario {
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  min-height: 44px;
+  padding: 0.35rem 0.65rem;
+  border-radius: 10px;
+  border: 1px solid var(--glass-border);
+  background: var(--surface-subtle);
+  color: var(--ink);
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+.btn-skenario:hover:not(:disabled) {
+  background: var(--hover);
+  border-color: var(--indigo-ink);
 }
 
 /* ----------------------------------------------------------- Halaman Penilaian */
@@ -1422,6 +1497,84 @@ input:focus {
   padding-top: 1.25rem;
   border-top: 1px solid var(--line);
 }
+.tumpuk-audit {
+  margin-top: 1.15rem;
+  display: grid;
+  gap: 1.25rem;
+}
+.baris-total td,
+.baris-total th {
+  border-top: 1.5px solid var(--line-strong);
+  font-weight: 700;
+}
+.baris-kandidat-rekap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+.lencana-seri {
+  display: inline-block;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--gold-ink);
+  border: 1px solid var(--glass-border);
+  background: var(--surface-subtle);
+}
+
+/* Diagram Visual Swimlane E2E */
+.diagram-e2e-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+.diagram-e2e-svg {
+  width: 100%;
+  min-width: 760px;
+  height: auto;
+  display: block;
+  color: var(--indigo-ink);
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.e2e-garis {
+  stroke: var(--indigo-ink);
+  stroke-width: 2;
+}
+.e2e-kotak {
+  fill: var(--surface-subtle);
+  stroke: var(--glass-border);
+  stroke-width: 1.5;
+}
+.e2e-kotak.juara-kotak {
+  stroke: var(--gold-ink);
+  stroke-width: 2;
+}
+.e2e-tahap {
+  fill: var(--indigo-ink);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.e2e-judul {
+  fill: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+.e2e-sub {
+  fill: var(--muted);
+  font-size: 11px;
+}
+.e2e-lencana {
+  fill: var(--ok);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.emas-svg {
+  fill: var(--gold-ink);
+}
 
 /* ----------------------------------------------------------- Status & Kaki */
 
@@ -1439,6 +1592,23 @@ input:focus {
   color: var(--muted);
   font-size: 0.8125rem;
   text-align: center;
+  display: grid;
+  gap: 0.35rem;
+  justify-items: center;
+}
+.kaki-db {
+  margin: 0;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+}
+.tautan-db {
+  color: var(--indigo-ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {

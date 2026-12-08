@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000">
+<defs>
+<linearGradient id="bg-grad" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="#070913"/>
+<stop offset="100%" stop-color="#0D1326"/>
+</linearGradient>
+<marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+<path d="M 0 1 L 10 5 L 0 9 z" fill="#818CF8"/>
+</marker>
+<marker id="arrow-gold" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+<path d="M 0 1 L 10 5 L 0 9 z" fill="#F6C97A"/>
+</marker>
+<marker id="arrow-emerald" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+<path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399"/>
+</marker>
+</defs>
+<rect width="1600" height="1000" fill="url(#bg-grad)"/>
+<rect x="35" y="24" width="1530" height="78" rx="14" fill="#10172B" stroke="#4F46E5" stroke-width="1.6"/>
+<text x="58" y="57" fill="#F8FAFC" font-family="Segoe UI, Plus Jakarta Sans, Arial, sans-serif" font-size="21" font-weight="700">Diagram 4 · Peta Audit Kepatuhan UAS, Verifikasi Silang Hitungan Matematis &amp; Kontrol Keamanan RBAC</text>
+<text x="58" y="83" fill="#A6B4CF" font-family="Consolas, IBM Plex Mono, monospace" font-size="13">Ketertelusuran 100% antara Ketentuan Proyek Akhir, Rumus ROC-SAW-Borda, Kode Rust (Unit Test), dan 588 Rumus Excel</text>
+<text x="1542" y="58" text-anchor="end" fill="#F6C97A" font-family="Consolas, monospace" font-size="13" font-weight="700">GDSS-SIEM · AUDIT E2E VISIO</text>
+<text x="1542" y="82" text-anchor="end" fill="#818CF8" font-family="Consolas, monospace" font-size="12">Halaman 4 / 4 · 04_Audit_Matematis_dan_RBAC</text>
+<rect x="45.0" y="135.0" width="292.0" height="185.0" rx="12" fill="#131D35" stroke="#34D399" stroke-width="1.6"/>
+<text x="60.0" y="157.0" text-anchor="start" fill="#34D399" font-family="Consolas, IBM Plex Mono, monospace" font-size="10.5" font-weight="700">✓ KETENTUAN 1 · LULUS</text>
+<text x="60.0" y="176.0" text-anchor="start" fill="#F8FAFC" font-family="Segoe UI, Plus Jakarta Sans, Arial, sans-serif" font-size="13.5" font-weight="700">Tema Studi Kasus Nyata</text>
+<text x="60.0" y="195.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">Pemilihan SIEM Tim SOC</text>
+<text x="60.0" y="211.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">Data BSSN &amp; Insiden PDNS 2</text>
+<text x="60.0" y="228.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">5 Kandidat × 5 Kriteria</text>
+<rect x="351.0" y="135.0" width="292.0" height="185.0" rx="12" fill="#131D35" stroke="#34D399" stroke-width="1.6"/>
+<text x="366.0" y="157.0" text-anchor="start" fill="#34D399" font-family="Consolas, IBM Plex Mono, monospace" font-size="10.5" font-weight="700">✓ KETENTUAN 2 · LULUS</text>
+<text x="366.0" y="176.0" text-anchor="start" fill="#F8FAFC" font-family="Segoe UI, Plus Jakarta Sans, Arial, sans-serif" font-size="13.5" font-weight="700">Minimal 3 Decision Maker</text>
+<text x="366.0" y="195.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">1. CISO (Level 3)</text>
+<text x="366.0" y="211.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">2. SOC Analyst (Level 2)</text>
+<text x="366.0" y="228.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">3. Network Admin (Level 1)</text>
+<rect x="657.0" y="135.0" width="292.0" height="185.0" rx="12" fill="#131D35" stroke="#34D399" stroke-width="1.6"/>
+<text x="672.0" y="157.0" text-anchor="start" fill="#34D399" font-family="Consolas, IBM Plex Mono, monospace" font-size="10.5" font-weight="700">✓ KETENTUAN 3 · LULUS</text>
+<text x="672.0" y="176.0" text-anchor="start" fill="#F8FAFC" font-family="Segoe UI, Plus Jakarta Sans, Arial, sans-serif" font-size="13.5" font-weight="700">Website dengan 3 Akun</text>
+<text x="672.0" y="195.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">Leptos 0.8 SSR + WASM</text>
+<text x="672.0" y="211.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">Autentikasi per email/sandi</text>
+<text x="672.0" y="228.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">Cookie sesi HttpOnly</text>
+<rect x="963.0" y="135.0" width="292.0" height="185.0" rx="12" fill="#131D35" stroke="#34D399" stroke-width="1.6"/>
+<text x="978.0" y="157.0" text-anchor="start" fill="#34D399" font-family="Consolas, IBM Plex Mono, monospace" font-size="10.5" font-weight="700">✓ KETENTUAN 4 · LULUS</text>
+<text x="978.0" y="176.0" text-anchor="start" fill="#F8FAFC" font-family="Segoe UI, Plus Jakarta Sans, Arial, sans-serif" font-size="13.5" font-weight="700">Nilai Individu + Vote CISO</text>
+<text x="978.0" y="195.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">ROC + SAW per akun (rahasia)</text>
+<text x="978.0" y="211.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">Voting Borda dikunci khusus</text>
+<text x="978.0" y="228.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">akun Level 3 (CISO)</text>
+<rect x="1269.0" y="135.0" width="292.0" height="185.0" rx="12" fill="#131D35" stroke="#34D399" stroke-width="1.6"/>
+<text x="1284.0" y="157.0" text-anchor="start" fill="#34D399" font-family="Consolas, IBM Plex Mono, monospace" font-size="10.5" font-weight="700">✓ KETENTUAN 5 · LULUS</text>
+<text x="1284.0" y="176.0" text-anchor="start" fill="#F8FAFC" font-family="Segoe UI, Plus Jakarta Sans, Arial, sans-serif" font-size="13.5" font-weight="700">Hasil Terbuka Semua DM</text>
+<text x="1284.0" y="195.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">Pascakonsensus semua level</text>
+<text x="1284.0" y="211.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">(Level 1, 2, 3) akses penuh</text>
+<text x="1284.0" y="228.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">/hasil &amp; audit matematis</text>
+<rect x="45.0" y="360.0" width="355.0" height="325.0" rx="12" fill="#1B223B" stroke="#F6C97A" stroke-width="1.6"/>
+<text x="60.0" y="382.0" text-anchor="start" fill="#F6C97A" font-family="Consolas, IBM Plex Mono, monospace" font-size="10.5" font-weight="700">HASIL SAW CISO</text>
+<text x="60.0" y="401.0" text-anchor="start" fill="#F8FAFC" font-family="Segoe UI, Plus Jakarta Sans, Arial, sans-serif" font-size="13.5" font-weight="700">DM 1 · CISO (Level 3)</text>
+<text x="60.0" y="420.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">Prioritas: C2 &gt; C1 &gt; C3 &gt; C5 &gt; C4</text>
+<text x="60.0" y="436.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">Bobot ROC: 0,4567 | 0,2567 | 0,1567 | 0,09 | 0,04</text>
+<text x="60.0" y="453.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#1 Wazuh (A1)       SAW = 0,9687 -&gt; +4p</text>
+<text x="60.0" y="469.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#2 Splunk ES (A2)   SAW = 0,7567 -&gt; +3p</text>
+<text x="60.0" y="486.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#3 Zabbix (A4)      SAW = 0,7267 -&gt; +2p</text>
+<text x="60.0" y="502.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#4 Elastic (A3)     SAW = 0,6690 -&gt; +1p</text>
+<text x="60.0" y="519.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#5 PRTG (A5)        SAW = 0,5476 -&gt; +0p</text>
+<rect x="425.0" y="360.0" width="355.0" height="325.0" rx="12" fill="#162038" stroke="#6366F1" stroke-width="1.6"/>
+<text x="440.0" y="382.0" text-anchor="start" fill="#A5B4FC" font-family="Consolas, IBM Plex Mono, monospace" font-size="10.5" font-weight="700">HASIL SAW SOC ANALYST</text>
+<text x="440.0" y="401.0" text-anchor="start" fill="#F8FAFC" font-family="Segoe UI, Plus Jakarta Sans, Arial, sans-serif" font-size="13.5" font-weight="700">DM 2 · SOC Analyst (Level 2)</text>
+<text x="440.0" y="420.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">Prioritas: C2 &gt; C3 &gt; C4 &gt; C5 &gt; C1</text>
+<text x="440.0" y="436.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">Bobot ROC: 0,4567 | 0,2567 | 0,1567 | 0,09 | 0,04</text>
+<text x="440.0" y="453.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#1 Wazuh (A1)       SAW = 0,9487 -&gt; +4p</text>
+<text x="440.0" y="469.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#2 Splunk ES (A2)   SAW = 0,9108 -&gt; +3p</text>
+<text x="440.0" y="486.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#3 Elastic (A3)     SAW = 0,8103 -&gt; +2p</text>
+<text x="440.0" y="502.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#4 Zabbix (A4)      SAW = 0,6575 -&gt; +1p</text>
+<text x="440.0" y="519.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#5 PRTG (A5)        SAW = 0,6520 -&gt; +0p</text>
+<rect x="805.0" y="360.0" width="355.0" height="325.0" rx="12" fill="#162038" stroke="#3B82F6" stroke-width="1.6"/>
+<text x="820.0" y="382.0" text-anchor="start" fill="#A5B4FC" font-family="Consolas, IBM Plex Mono, monospace" font-size="10.5" font-weight="700">HASIL SAW NETWORK ADMIN</text>
+<text x="820.0" y="401.0" text-anchor="start" fill="#F8FAFC" font-family="Segoe UI, Plus Jakarta Sans, Arial, sans-serif" font-size="13.5" font-weight="700">DM 3 · Network Admin (Level 1)</text>
+<text x="820.0" y="420.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">Prioritas: C3 &gt; C4 &gt; C5 &gt; C2 &gt; C1</text>
+<text x="820.0" y="436.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">Bobot ROC: 0,4567 | 0,2567 | 0,1567 | 0,09 | 0,04</text>
+<text x="820.0" y="453.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#1 Zabbix (A4)      SAW = 0,8080 -&gt; +4p</text>
+<text x="820.0" y="469.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#2 Elastic (A3)     SAW = 0,7900 -&gt; +3p</text>
+<text x="820.0" y="486.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#3 Wazuh (A1)       SAW = 0,7880 -&gt; +2p</text>
+<text x="820.0" y="502.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#4 Splunk ES (A2)   SAW = 0,7827 -&gt; +1p</text>
+<text x="820.0" y="519.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#5 PRTG (A5)        SAW = 0,7100 -&gt; +0p</text>
+<rect x="1205.0" y="360.0" width="350.0" height="325.0" rx="12" fill="#262015" stroke="#F6C97A" stroke-width="1.6"/>
+<text x="1220.0" y="382.0" text-anchor="start" fill="#F6C97A" font-family="Consolas, IBM Plex Mono, monospace" font-size="10.5" font-weight="700">KEPUTUSAN FINAL</text>
+<text x="1220.0" y="401.0" text-anchor="start" fill="#F8FAFC" font-family="Segoe UI, Plus Jakarta Sans, Arial, sans-serif" font-size="13.5" font-weight="700">Konsensus Voting Borda</text>
+<text x="1220.0" y="420.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">JUARA #1: WAZUH = 4+4+2 = 10 Poin</text>
+<text x="1220.0" y="436.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#2 Splunk ES    = 3+3+1 =  7 Poin*</text>
+<text x="1220.0" y="453.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#3 Zabbix       = 2+1+4 =  7 Poin*</text>
+<text x="1220.0" y="469.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#4 Elastic      = 1+2+3 =  6 Poin</text>
+<text x="1220.0" y="486.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#5 PRTG         = 0+0+0 =  0 Poin</text>
+<text x="1220.0" y="502.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">*Tie-Break CISO: Splunk (#2) &gt; Zabbix (#3)</text>
+<text x="1220.0" y="519.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">Status: 100% Cocok Rust &amp; 588 Rumus Excel</text>
+<rect x="45.0" y="725.0" width="485.0" height="230.0" rx="12" fill="#11192E" stroke="#818CF8" stroke-width="1.6"/>
+<text x="60.0" y="747.0" text-anchor="start" fill="#A5B4FC" font-family="Consolas, IBM Plex Mono, monospace" font-size="10.5" font-weight="700">BUKTI AUDIT KEAMANAN</text>
+<text x="60.0" y="766.0" text-anchor="start" fill="#F8FAFC" font-family="Segoe UI, Plus Jakarta Sans, Arial, sans-serif" font-size="13.5" font-weight="700">Audit Keamanan &amp; Integritas Sesi</text>
+<text x="60.0" y="785.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">• Server Guard 1: Non-CISO panggil proses_konsensus() -&gt; Ditolak Server</text>
+<text x="60.0" y="801.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">• Server Guard 2: Voting sebelum 3/3 DM selesai -&gt; Ditolak Server</text>
+<text x="60.0" y="818.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">• Server Guard 3: Edit nilai pascakonsensus -&gt; Ditolak &amp; Form Terkunci</text>
+<text x="60.0" y="834.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">• Kerahasiaan: Skor DM lain tidak dikirim ke klien sebelum konsensus</text>
+<rect x="555.0" y="725.0" width="485.0" height="230.0" rx="12" fill="#11192E" stroke="#34D399" stroke-width="1.6"/>
+<text x="570.0" y="747.0" text-anchor="start" fill="#34D399" font-family="Consolas, IBM Plex Mono, monospace" font-size="10.5" font-weight="700">BUKTI AUDIT MATEMATIS</text>
+<text x="570.0" y="766.0" text-anchor="start" fill="#F8FAFC" font-family="Segoe UI, Plus Jakarta Sans, Arial, sans-serif" font-size="13.5" font-weight="700">Verifikasi Silang 3 Sumber Independen</text>
+<text x="570.0" y="785.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">• Unit Test Rust (src/gdss.rs): 4 test lulus (ROC, SAW, Borda, 3-DM Excel)</text>
+<text x="570.0" y="801.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">• CLI Verifier: gdss-siem --eval (cetak tabel audit ke terminal)</text>
+<text x="570.0" y="818.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">• Workbook Excel: docs/Perhitungan-GDSS-SIEM.xlsx (7 sheet, 588 rumus)</text>
+<text x="570.0" y="834.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">• Web White-Box: /hasil menampilkan matriks X, R, W×R hingga 4 desimal</text>
+<rect x="1065.0" y="725.0" width="490.0" height="230.0" rx="12" fill="#11192E" stroke="#F6C97A" stroke-width="1.6"/>
+<text x="1080.0" y="747.0" text-anchor="start" fill="#F6C97A" font-family="Consolas, IBM Plex Mono, monospace" font-size="10.5" font-weight="700">BUKTI KESIAPAN DEMO UAS</text>
+<text x="1080.0" y="766.0" text-anchor="start" fill="#F8FAFC" font-family="Segoe UI, Plus Jakarta Sans, Arial, sans-serif" font-size="13.5" font-weight="700">Kesiapan Presentasi 1-Klik Tanpa Setup Manual</text>
+<text x="1080.0" y="785.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">• Dual-Engine DB: Firebase Emulator (:8088/:4000) + Mirror Lokal Terpadu</text>
+<text x="1080.0" y="801.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">• Data Terintegrasi: data/gdss_seed.json tertanam langsung di binary</text>
+<text x="1080.0" y="818.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">• Peluncur 1-Klik: run.bat, demo-siap-voting.bat, demo-hasil-konsensus.bat</text>
+<text x="1080.0" y="834.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">• Prasetel Langsung di UI Login: 0/3 Kosong | 3/3 Siap Vote | Konsensus</text>
+<line x1="1160.0" y1="520.0" x2="1205.0" y2="520.0" stroke="#F6C97A" stroke-width="2" marker-end="url(#arrow-gold)"/>
+<rect x="1155.1" y="502.0" width="54.8" height="17" rx="5" fill="#0B1021" stroke="#F6C97A" stroke-width="0.9"/>
+<text x="1182.5" y="514.0" text-anchor="middle" fill="#E2E8F0" font-family="Consolas, monospace" font-size="10.5">Σ Poin</text>
+</svg>

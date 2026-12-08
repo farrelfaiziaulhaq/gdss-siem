@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000">
+<defs>
+<linearGradient id="bg-grad" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="#070913"/>
+<stop offset="100%" stop-color="#0D1326"/>
+</linearGradient>
+<marker id="arrow-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+<path d="M 0 1 L 10 5 L 0 9 z" fill="#818CF8"/>
+</marker>
+<marker id="arrow-gold" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+<path d="M 0 1 L 10 5 L 0 9 z" fill="#F6C97A"/>
+</marker>
+<marker id="arrow-emerald" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+<path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399"/>
+</marker>
+</defs>
+<rect width="1600" height="1000" fill="url(#bg-grad)"/>
+<rect x="35" y="24" width="1530" height="78" rx="14" fill="#10172B" stroke="#4F46E5" stroke-width="1.6"/>
+<text x="58" y="57" fill="#F8FAFC" font-family="Segoe UI, Plus Jakarta Sans, Arial, sans-serif" font-size="21" font-weight="700">Diagram 3 · Entity-Relationship Diagram (ERD Konseptual) &amp; Skema Dokumen Cloud Firestore</text>
+<text x="58" y="83" fill="#A6B4CF" font-family="Consolas, IBM Plex Mono, monospace" font-size="13">Pemetaan relasi 1:N dan 1:1 antar koleksi NoSQL Cloud Firestore beserta aturan keamanan Server-Mediated Access</text>
+<text x="1542" y="58" text-anchor="end" fill="#F6C97A" font-family="Consolas, monospace" font-size="13" font-weight="700">GDSS-SIEM · AUDIT E2E VISIO</text>
+<text x="1542" y="82" text-anchor="end" fill="#818CF8" font-family="Consolas, monospace" font-size="12">Halaman 3 / 4 · 03_ERD_dan_Skema_Database</text>
+<rect x="55.0" y="155.0" width="335.0" height="265.0" rx="12" fill="#131D36" stroke="#3B82F6" stroke-width="1.6"/>
+<text x="70.0" y="177.0" text-anchor="start" fill="#A5B4FC" font-family="Consolas, IBM Plex Mono, monospace" font-size="10.5" font-weight="700">ENTITAS / KOLEKSI 1</text>
+<text x="70.0" y="196.0" text-anchor="start" fill="#F8FAFC" font-family="Segoe UI, Plus Jakarta Sans, Arial, sans-serif" font-size="13.5" font-weight="700">users/{uid}</text>
+<text x="70.0" y="215.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">PK  uid : String (Firebase Auth UID)</text>
+<text x="70.0" y="231.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">    nama : String</text>
+<text x="70.0" y="248.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">    email : String (Unique)</text>
+<text x="70.0" y="264.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">    jabatan : String (CISO | SOC | NetAdmin)</text>
+<text x="70.0" y="281.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">    level : u8 (3 = Tertinggi, 2, 1)</text>
+<rect x="615.0" y="155.0" width="355.0" height="225.0" rx="12" fill="#161F38" stroke="#818CF8" stroke-width="1.6"/>
+<text x="630.0" y="177.0" text-anchor="start" fill="#A5B4FC" font-family="Consolas, IBM Plex Mono, monospace" font-size="10.5" font-weight="700">ENTITAS / KOLEKSI 2</text>
+<text x="630.0" y="196.0" text-anchor="start" fill="#F8FAFC" font-family="Segoe UI, Plus Jakarta Sans, Arial, sans-serif" font-size="13.5" font-weight="700">sesi/{sesi_id}</text>
+<text x="630.0" y="215.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">PK  sesi_id : "pemilihan-siem-2026"</text>
+<text x="630.0" y="231.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">    judul : "Pemilihan SIEM untuk tim SOC"</text>
+<text x="630.0" y="248.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">    status : "penilaian" | "selesai"</text>
+<rect x="1180.0" y="155.0" width="375.0" height="305.0" rx="12" fill="#251F17" stroke="#F6C97A" stroke-width="1.6"/>
+<text x="1195.0" y="177.0" text-anchor="start" fill="#F6C97A" font-family="Consolas, IBM Plex Mono, monospace" font-size="10.5" font-weight="700">ENTITAS / KOLEKSI 6 (HASIL)</text>
+<text x="1195.0" y="196.0" text-anchor="start" fill="#F8FAFC" font-family="Segoe UI, Plus Jakarta Sans, Arial, sans-serif" font-size="13.5" font-weight="700">konsensus/{sesi_id}</text>
+<text x="1195.0" y="215.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">PK,FK sesi_id : String (Relasi 1:1 ke sesi)</text>
+<text x="1195.0" y="231.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">      metode : "Borda count"</text>
+<text x="1195.0" y="248.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">      poin : Map&lt;KodeAlt, u32&gt;</text>
+<text x="1195.0" y="264.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">      ranking : Array&lt;KodeAlt&gt;</text>
+<text x="1195.0" y="281.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">      pemenang : KodeAlt ("A1" Wazuh)</text>
+<text x="1195.0" y="297.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">      diproses_oleh &amp; jabatan_pemroses</text>
+<text x="1195.0" y="314.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">      diproses_pada : ISO-8601 WIB</text>
+<text x="1195.0" y="330.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">      catatan : Penjelasan tie-breaker</text>
+<rect x="555.0" y="485.0" width="475.0" height="355.0" rx="12" fill="#17243E" stroke="#6366F1" stroke-width="1.6"/>
+<text x="570.0" y="507.0" text-anchor="start" fill="#A5B4FC" font-family="Consolas, IBM Plex Mono, monospace" font-size="10.5" font-weight="700">ENTITAS / SUBKOLEKSI 5 (INTI)</text>
+<text x="570.0" y="526.0" text-anchor="start" fill="#F8FAFC" font-family="Segoe UI, Plus Jakarta Sans, Arial, sans-serif" font-size="13.5" font-weight="700">sesi/{sesi_id}/penilaian/{uid}</text>
+<text x="570.0" y="545.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">PK,FK sesi_id : String (Subcollection sesi)</text>
+<text x="570.0" y="561.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">PK,FK uid : String (1 penilaian per DM per sesi)</text>
+<text x="570.0" y="578.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">      nama, jabatan, level : Snapshot penilai</text>
+<text x="570.0" y="594.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">      urutan_kriteria : Array&lt;KodeKriteria&gt; (5 item)</text>
+<text x="570.0" y="611.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">      bobot : Map&lt;KodeKriteria, f64&gt; (Bobot ROC, Σ=1)</text>
+<text x="570.0" y="627.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">      nilai : Map&lt;KodeAlt, Map&lt;KodeKrit, u8&gt;&gt; (25 sel)</text>
+<text x="570.0" y="644.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">      skor : Map&lt;KodeAlt, f64&gt; (Preferensi SAW)</text>
+<text x="570.0" y="660.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">      ranking : Array&lt;KodeAlt&gt; (Urut skor tertinggi)</text>
+<text x="570.0" y="677.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">      dikirim_pada : ISO-8601 WIB</text>
+<rect x="55.0" y="515.0" width="355.0" height="285.0" rx="12" fill="#10252C" stroke="#34D399" stroke-width="1.6"/>
+<text x="70.0" y="537.0" text-anchor="start" fill="#34D399" font-family="Consolas, IBM Plex Mono, monospace" font-size="10.5" font-weight="700">MASTER REFERENSI 3</text>
+<text x="70.0" y="556.0" text-anchor="start" fill="#F8FAFC" font-family="Segoe UI, Plus Jakarta Sans, Arial, sans-serif" font-size="13.5" font-weight="700">kriteria/{kode}</text>
+<text x="70.0" y="575.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">PK  kode : "C1" .. "C5"</text>
+<text x="70.0" y="591.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">    nama : String</text>
+<text x="70.0" y="608.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">    jenis : "cost" (C1) | "benefit" (C2..C5)</text>
+<text x="70.0" y="624.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">    urutan : u8 (1..5)</text>
+<text x="70.0" y="641.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">    deskripsi : String</text>
+<text x="70.0" y="657.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">    skala : Array&lt;String&gt; (Rubrik skor 1..5)</text>
+<rect x="1180.0" y="535.0" width="375.0" height="275.0" rx="12" fill="#10252C" stroke="#34D399" stroke-width="1.6"/>
+<text x="1195.0" y="557.0" text-anchor="start" fill="#34D399" font-family="Consolas, IBM Plex Mono, monospace" font-size="10.5" font-weight="700">MASTER REFERENSI 4</text>
+<text x="1195.0" y="576.0" text-anchor="start" fill="#F8FAFC" font-family="Segoe UI, Plus Jakarta Sans, Arial, sans-serif" font-size="13.5" font-weight="700">alternatif/{kode}</text>
+<text x="1195.0" y="595.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">PK  kode : "A1" .. "A5"</text>
+<text x="1195.0" y="611.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">    nama : Wazuh | Splunk | Elastic | Zabbix | PRTG</text>
+<text x="1195.0" y="628.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">    kategori : SIEM/XDR | Monitoring</text>
+<text x="1195.0" y="644.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">    lisensi : Model biaya lisensi</text>
+<text x="1195.0" y="661.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">    ringkasan : Spesifikasi teknis kandidat</text>
+<rect x="55.0" y="865.0" width="1500.0" height="105.0" rx="12" fill="#0F172A" stroke="#4F46E5" stroke-width="1.6"/>
+<text x="70.0" y="887.0" text-anchor="start" fill="#A5B4FC" font-family="Consolas, IBM Plex Mono, monospace" font-size="10.5" font-weight="700">KEAMANAN &amp; RELIABILITAS DATA</text>
+<text x="70.0" y="906.0" text-anchor="start" fill="#F8FAFC" font-family="Segoe UI, Plus Jakarta Sans, Arial, sans-serif" font-size="13.5" font-weight="700">Arsitektur Keamanan &amp; Portabilitas Database: firestore.rules menolak seluruh akses langsung browser (allow read, write: if false) — 100% akses dimediasi backend Rust.</text>
+<text x="70.0" y="925.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">Dilengkapi Dual-Engine Sync: otomatis terhubung ke Cloud Firestore / Emulator (:8088) sekaligus menyimpan salinan atomik di data/runtime_firestore_mirror.json (jalan 1-klik tanpa setup manual).</text>
+<line x1="390.0" y1="295.0" x2="555.0" y2="565.0" stroke="#818CF8" stroke-width="2" marker-end="url(#arrow-indigo)"/>
+<rect x="411.1" y="412.0" width="122.8" height="17" rx="5" fill="#0B1021" stroke="#818CF8" stroke-width="0.9"/>
+<text x="472.5" y="424.0" text-anchor="middle" fill="#E2E8F0" font-family="Consolas, monospace" font-size="10.5">1 : N (mengirim)</text>
+<line x1="792.0" y1="380.0" x2="792.0" y2="485.0" stroke="#818CF8" stroke-width="2" marker-end="url(#arrow-indigo)"/>
+<rect x="737.4" y="414.5" width="109.2" height="17" rx="5" fill="#0B1021" stroke="#818CF8" stroke-width="0.9"/>
+<text x="792.0" y="426.5" text-anchor="middle" fill="#E2E8F0" font-family="Consolas, monospace" font-size="10.5">1 : N (memuat)</text>
+<line x1="970.0" y1="265.0" x2="1180.0" y2="265.0" stroke="#F6C97A" stroke-width="2" marker-end="url(#arrow-gold)"/>
+<rect x="1000.0" y="247.0" width="150.0" height="17" rx="5" fill="#0B1021" stroke="#F6C97A" stroke-width="0.9"/>
+<text x="1075.0" y="259.0" text-anchor="middle" fill="#E2E8F0" font-family="Consolas, monospace" font-size="10.5">1 : 1 (menghasilkan)</text>
+<line x1="410.0" y1="655.0" x2="555.0" y2="655.0" stroke="#34D399" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrow-emerald)"/>
+<rect x="404.1" y="637.0" width="156.8" height="17" rx="5" fill="#0B1021" stroke="#34D399" stroke-width="0.9"/>
+<text x="482.5" y="649.0" text-anchor="middle" fill="#E2E8F0" font-family="Consolas, monospace" font-size="10.5">referensi kode C1..C5</text>
+<line x1="1180.0" y1="665.0" x2="1030.0" y2="665.0" stroke="#34D399" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrow-emerald)"/>
+<rect x="1026.6" y="647.0" width="156.8" height="17" rx="5" fill="#0B1021" stroke="#34D399" stroke-width="0.9"/>
+<text x="1105.0" y="659.0" text-anchor="middle" fill="#E2E8F0" font-family="Consolas, monospace" font-size="10.5">referensi kode A1..A5</text>
+<line x1="1030.0" y1="560.0" x2="1260.0" y2="460.0" stroke="#F6C97A" stroke-width="2" marker-end="url(#arrow-gold)"/>
+<rect x="1046.2" y="492.0" width="197.6" height="17" rx="5" fill="#0B1021" stroke="#F6C97A" stroke-width="0.9"/>
+<text x="1145.0" y="504.0" text-anchor="middle" fill="#E2E8F0" font-family="Consolas, monospace" font-size="10.5">agregasi 3 ranking -&gt; Borda</text>
+</svg>

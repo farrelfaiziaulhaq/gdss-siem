@@ -1,5 +1,5 @@
-//! Server function Leptos. Semua akses Firebase terjadi di server; browser tidak pernah
-//! memegang kredensial Firestore.
+//! Server function Leptos. Semua akses Firebase / Firestore Mirror terjadi di server; browser tidak
+//! pernah memegang kredensial database secara langsung.
 
 use crate::model::*;
 use leptos::prelude::*;
@@ -20,9 +20,9 @@ pub mod srv {
         ServerFnError::new(m.into())
     }
 
-    fn fb_err(e: String) -> ServerFnError {
+    pub fn fb_err(e: String) -> ServerFnError {
         leptos::logging::error!("firebase: {e}");
-        err("Layanan data tidak dapat dihubungi. Pastikan Firebase Emulator berjalan, lalu coba lagi.")
+        err("Layanan data mengalami kendala. Muat ulang halaman lalu coba kembali.")
     }
 
     fn cookie(headers: &HeaderMap, name: &str) -> Option<String> {
@@ -66,7 +66,7 @@ pub mod srv {
     fn parse<T: DeserializeOwned>(v: serde_json::Value) -> Result<T, ServerFnError> {
         serde_json::from_value(v).map_err(|e| {
             leptos::logging::error!("data tidak sesuai skema: {e}");
-            err("Data di Firestore tidak sesuai skema. Jalankan ulang skrip seed.")
+            err("Data sesi tidak sesuai skema. Silakan muat ulang skenario data awal.")
         })
     }
 
@@ -163,6 +163,29 @@ pub mod srv {
         firebase::get().set_doc(path, &v).await.map_err(fb_err)
     }
 
+    pub async fn ringkasan_publik() -> Result<StatusSesiPublik, ServerFnError> {
+        let fb = firebase::get();
+        let dms = semua_dm().await?;
+        let pen = semua_penilaian().await?;
+        let kon = konsensus().await?;
+        let alts = alternatif().await?;
+        let selesai = dms
+            .iter()
+            .filter(|d| pen.iter().any(|p| p.uid == d.uid))
+            .count();
+        let pemenang = kon.as_ref().map(|k| nama_alt(&alts, &k.pemenang));
+        let emulator_ui = fb.emulator_ui_url().await;
+        Ok(StatusSesiPublik {
+            mode_db: fb.label_mode().await,
+            emulator_aktif: emulator_ui.is_some(),
+            emulator_ui,
+            jumlah_dm: dms.len(),
+            selesai_menilai: selesai,
+            konsensus_selesai: kon.is_some(),
+            pemenang,
+        })
+    }
+
     pub fn sekarang() -> String {
         let wib = chrono::FixedOffset::east_opt(7 * 3600).unwrap();
         chrono::Utc::now()
@@ -198,9 +221,6 @@ pub async fn masuk(email: String, password: String) -> Result<(), ServerFnError>
             other if other.starts_with("TOO_MANY_ATTEMPTS") => {
                 err("Terlalu banyak percobaan masuk. Tunggu beberapa menit.")
             }
-            other if other.starts_with("NETWORK") => {
-                err("Firebase Auth tidak dapat dihubungi. Pastikan emulator berjalan.")
-            }
             _ => err("Gagal masuk. Coba lagi."),
         })?;
     simpan_sesi(&s.id_token, &s.refresh_token);
@@ -221,11 +241,32 @@ pub async fn saya() -> Result<Option<Profil>, ServerFnError> {
 }
 
 #[server]
+pub async fn ambil_status_publik() -> Result<StatusSesiPublik, ServerFnError> {
+    srv::ringkasan_publik().await
+}
+
+#[server(input = Json)]
+pub async fn atur_skenario_demo(skenario: SkenarioDemo) -> Result<StatusSesiPublik, ServerFnError> {
+    use srv::*;
+    if std::env::var("DEMO_PANEL").as_deref() == Ok("0") {
+        return Err(err(
+            "Panel simulasi demo dinonaktifkan pada lingkungan produksi.",
+        ));
+    }
+    crate::firebase::get()
+        .terapkan_skenario(skenario)
+        .await
+        .map_err(fb_err)?;
+    ringkasan_publik().await
+}
+
+#[server]
 pub async fn ambil_dashboard() -> Result<Option<Dashboard>, ServerFnError> {
     use srv::*;
     let Some(user) = pengguna().await? else {
         return Ok(None);
     };
+    let fb = crate::firebase::get();
     let dms = semua_dm().await?;
     let penilaian = semua_penilaian().await?;
     let konsensus = konsensus().await?;
@@ -252,6 +293,8 @@ pub async fn ambil_dashboard() -> Result<Option<Dashboard>, ServerFnError> {
         konsensus,
         alternatif: alternatif().await?,
         kriteria: kriteria().await?,
+        mode_db: fb.label_mode().await,
+        emulator_ui: fb.emulator_ui_url().await,
         user,
     }))
 }
@@ -262,15 +305,20 @@ pub async fn ambil_form_penilaian() -> Result<Option<FormPenilaian>, ServerFnErr
     let Some(user) = pengguna().await? else {
         return Ok(None);
     };
+    let fb = crate::firebase::get();
     let tersimpan = semua_penilaian()
         .await?
         .into_iter()
         .find(|p| p.uid == user.uid);
+    let contoh_acuan = fb.contoh_untuk_jabatan(&user.jabatan);
     Ok(Some(FormPenilaian {
         terkunci: konsensus().await?.is_some(),
         kriteria: kriteria().await?,
         alternatif: alternatif().await?,
         tersimpan,
+        contoh_acuan,
+        mode_db: fb.label_mode().await,
+        emulator_ui: fb.emulator_ui_url().await,
         user,
     }))
 }
@@ -391,6 +439,15 @@ pub async fn proses_konsensus() -> Result<Konsensus, ServerFnError> {
         catatan,
     };
     simpan(&format!("konsensus/{SESI_ID}"), &k).await?;
+    let _ = crate::firebase::get()
+        .set_doc(
+            &format!("sesi/{SESI_ID}"),
+            &serde_json::json!({
+                "judul": "Pemilihan SIEM untuk tim SOC",
+                "status": "selesai",
+            }),
+        )
+        .await;
     Ok(k)
 }
 
@@ -400,6 +457,7 @@ pub async fn ambil_hasil() -> Result<Option<HasilData>, ServerFnError> {
     let Some(user) = pengguna().await? else {
         return Ok(None);
     };
+    let fb = crate::firebase::get();
     let konsensus = konsensus().await?;
     // Penilaian individual baru dibuka setelah konsensus agar tidak memengaruhi DM lain.
     let penilaian = if konsensus.is_some() {
@@ -413,6 +471,8 @@ pub async fn ambil_hasil() -> Result<Option<HasilData>, ServerFnError> {
         penilaian,
         alternatif: alternatif().await?,
         kriteria: kriteria().await?,
+        mode_db: fb.label_mode().await,
+        emulator_ui: fb.emulator_ui_url().await,
         user,
     }))
 }

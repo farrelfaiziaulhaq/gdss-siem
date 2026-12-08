@@ -1,5 +1,5 @@
 use crate::api::*;
-use crate::gdss::roc;
+use crate::gdss::{rincian_saw, roc};
 use crate::model::*;
 use leptos::ev::SubmitEvent;
 use leptos::prelude::*;
@@ -58,10 +58,6 @@ fn persen_bulat(x: f64) -> String {
     format!("{}%", (x * 100.0).round() as i64)
 }
 
-fn indeks_100(x: f64) -> i64 {
-    (x * 100.0).round() as i64
-}
-
 fn inisial(jabatan: &str) -> String {
     jabatan
         .chars()
@@ -73,8 +69,14 @@ fn inisial(jabatan: &str) -> String {
 // ------------------------------------------------------------------ kerangka
 
 #[component]
-fn Kerangka(user: Profil, children: Children) -> impl IntoView {
+fn Kerangka(
+    user: Profil,
+    mode_db: String,
+    emulator_ui: Option<String>,
+    children: Children,
+) -> impl IntoView {
     let keluar = ServerAction::<Keluar>::new();
+    let emu_tautan = emulator_ui.filter(|u| !u.is_empty());
     view! {
         <a class="lewati" href="#isi">"Lewati ke konten utama"</a>
         <div class="atmosfer" aria-hidden="true"></div>
@@ -103,7 +105,14 @@ fn Kerangka(user: Profil, children: Children) -> impl IntoView {
         </header>
         <main id="isi" class="wadah isi">{children()}</main>
         <footer class="wadah kaki">
-            <p>"GDSS Pemilihan SIEM Tim SOC · Metode ROC, SAW & Voting Borda · Praktikum Sistem Informasi"</p>
+            <p class="tanpa-margin">"GDSS Pemilihan SIEM Tim SOC · Metode ROC, SAW & Voting Borda · Praktikum Sistem Informasi"</p>
+            <p class="kaki-db kecil mono">
+                <span class="lampu nyala" aria-hidden="true"></span>
+                <span>{format!("Database: {mode_db}")}</span>
+                {emu_tautan.map(|u| view! {
+                    <a href=u target="_blank" rel="noopener noreferrer" class="tautan-db">"Buka Emulator UI"</a>
+                })}
+            </p>
         </footer>
     }
 }
@@ -174,13 +183,27 @@ fn TidakDitemukan() -> impl IntoView {
 #[component]
 fn HalamanMasuk() -> impl IntoView {
     let masuk = ServerAction::<Masuk>::new();
+    let skenario_act = ServerAction::<AturSkenarioDemo>::new();
     let sudah = Resource::new(|| (), |_| saya());
+    let info_sesi = Resource::new(
+        move || skenario_act.version().get(),
+        |_| ambil_status_publik(),
+    );
     let email_val = RwSignal::new(String::new());
     let pass_val = RwSignal::new(String::new());
 
     let isi_demo = move |e: &'static str, p: &'static str| {
         email_val.set(e.to_string());
         pass_val.set(p.to_string());
+    };
+
+    let masuk_cepat = move |e: &'static str, p: &'static str| {
+        email_val.set(e.to_string());
+        pass_val.set(p.to_string());
+        masuk.dispatch(Masuk {
+            email: e.to_string(),
+            password: p.to_string(),
+        });
     };
 
     let galat = move || match masuk.value().get() {
@@ -235,6 +258,31 @@ fn HalamanMasuk() -> impl IntoView {
                                 </div>
                                 <span class="kecil redup">"CISO · SOC Analyst · Network Admin"</span>
                             </div>
+
+                            <Suspense fallback=|| ()>
+                                {move || Suspend::new(async move {
+                                    match info_sesi.await {
+                                        Ok(st) => {
+                                            let ringkas = if let Some(p) = st.pemenang {
+                                                format!("Konsensus selesai · {p} terpilih")
+                                            } else if st.selesai_menilai == st.jumlah_dm && st.jumlah_dm > 0 {
+                                                format!("{}/{} penilai selesai · Siap voting CISO", st.selesai_menilai, st.jumlah_dm)
+                                            } else {
+                                                format!("{}/{} penilai selesai · Tahap penilaian", st.selesai_menilai, st.jumlah_dm)
+                                            };
+                                            view! {
+                                                <div class="status-db-kapsul" role="status" aria-live="polite">
+                                                    <span class="lampu nyala" aria-hidden="true"></span>
+                                                    <span class="kecil">{ringkas}</span>
+                                                    <span class="pemisah-titik" aria-hidden="true">"·"</span>
+                                                    <span class="kecil redup mono">{st.mode_db}</span>
+                                                </div>
+                                            }.into_any()
+                                        }
+                                        Err(_) => ().into_any(),
+                                    }
+                                })}
+                            </Suspense>
                         </div>
                     </section>
 
@@ -275,22 +323,106 @@ fn HalamanMasuk() -> impl IntoView {
                             </div>
                         </ActionForm>
 
-                        <details class="demo-akun">
-                            <summary>"Akun demo untuk pengujian"</summary>
-                            <p class="kecil redup">"Klik jabatan untuk mengisi email dan sandi secara otomatis:"</p>
+                        <details class="demo-akun" open>
+                            <summary>"Akun demo & skenario presentasi (1-klik)"</summary>
+                            <p class="kecil redup">"Klik peran untuk mengisi form, atau tekan Masuk Cepat untuk langsung masuk:"</p>
                             <div class="demo-daftar">
-                                <button type="button" class="btn-demo" on:click=move |_| isi_demo("ciso@gdss-siem.test", "ciso-gdss-2026")>
-                                    <span>"CISO"</span>
-                                    <span class="redup kecil">"Level 3 · Voting"</span>
-                                </button>
-                                <button type="button" class="btn-demo" on:click=move |_| isi_demo("soc@gdss-siem.test", "soc-gdss-2026")>
-                                    <span>"SOC Analyst"</span>
-                                    <span class="redup kecil">"Level 2 · Penilai"</span>
-                                </button>
-                                <button type="button" class="btn-demo" on:click=move |_| isi_demo("netadmin@gdss-siem.test", "netadmin-gdss-2026")>
-                                    <span>"Network Admin"</span>
-                                    <span class="redup kecil">"Level 1 · Penilai"</span>
-                                </button>
+                                <div class="baris-demo-akun">
+                                    <button
+                                        type="button"
+                                        class="btn-demo"
+                                        on:click=move |_| isi_demo("ciso@gdss-siem.test", "ciso-gdss-2026")
+                                    >
+                                        <span>"CISO"</span>
+                                        <span class="redup kecil">"Level 3 · Voting"</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="btn-demo-cepat"
+                                        disabled=move || masuk.pending().get()
+                                        on:click=move |_| masuk_cepat("ciso@gdss-siem.test", "ciso-gdss-2026")
+                                    >
+                                        "Masuk Cepat"
+                                    </button>
+                                </div>
+                                <div class="baris-demo-akun">
+                                    <button
+                                        type="button"
+                                        class="btn-demo"
+                                        on:click=move |_| isi_demo("soc@gdss-siem.test", "soc-gdss-2026")
+                                    >
+                                        <span>"SOC Analyst"</span>
+                                        <span class="redup kecil">"Level 2 · Penilai"</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="btn-demo-cepat"
+                                        disabled=move || masuk.pending().get()
+                                        on:click=move |_| masuk_cepat("soc@gdss-siem.test", "soc-gdss-2026")
+                                    >
+                                        "Masuk Cepat"
+                                    </button>
+                                </div>
+                                <div class="baris-demo-akun">
+                                    <button
+                                        type="button"
+                                        class="btn-demo"
+                                        on:click=move |_| isi_demo("netadmin@gdss-siem.test", "netadmin-gdss-2026")
+                                    >
+                                        <span>"Network Admin"</span>
+                                        <span class="redup kecil">"Level 1 · Penilai"</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="btn-demo-cepat"
+                                        disabled=move || masuk.pending().get()
+                                        on:click=move |_| masuk_cepat("netadmin@gdss-siem.test", "netadmin-gdss-2026")
+                                    >
+                                        "Masuk Cepat"
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="skenario-demo-blok">
+                                <p class="kecil redup skenario-label">"Prasetel data sesi langsung (sinkron otomatis ke database):"</p>
+                                <div class="skenario-grup">
+                                    <button
+                                        type="button"
+                                        class="btn-skenario"
+                                        disabled=move || skenario_act.pending().get()
+                                        on:click=move |_| {
+                                            skenario_act.dispatch(AturSkenarioDemo {
+                                                skenario: SkenarioDemo::Kosong,
+                                            });
+                                        }
+                                    >
+                                        "0/3 Mulai dari Nol"
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="btn-skenario"
+                                        disabled=move || skenario_act.pending().get()
+                                        on:click=move |_| {
+                                            skenario_act.dispatch(AturSkenarioDemo {
+                                                skenario: SkenarioDemo::SiapVoting,
+                                            });
+                                        }
+                                    >
+                                        "3/3 Siap Voting"
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="btn-skenario"
+                                        disabled=move || skenario_act.pending().get()
+                                        on:click=move |_| {
+                                            skenario_act.dispatch(AturSkenarioDemo {
+                                                skenario: SkenarioDemo::KonsensusSelesai,
+                                            });
+                                        }
+                                    >
+                                        "Hasil Konsensus"
+                                    </button>
+                                </div>
                             </div>
                         </details>
                     </section>
@@ -343,7 +475,7 @@ fn Beranda(d: Dashboard, proses: ServerAction<ProsesKonsensus>) -> impl IntoView
                 k.jabatan_pemroses
             ),
             view! {
-                <a class="btn utama" href="/hasil">"Buka rincian hasil"</a>
+                <a class="btn utama" href="/hasil">"Buka rincian hasil & audit"</a>
                 <a class="btn sekunder" href="/penilaian">"Lihat penilaian saya"</a>
             }
             .into_any(),
@@ -417,7 +549,7 @@ fn Beranda(d: Dashboard, proses: ServerAction<ProsesKonsensus>) -> impl IntoView
         })
         .collect_view();
 
-    // Kolom kanan: 3 kartu kaca metrik nyata (adaptasi langsung panel kanan referensi)
+    // Kolom kanan: 3 kartu kaca metrik nyata
     let (metrik_tiga_angka, metrik_tiga_ket) = match &d.konsensus {
         Some(k) => {
             let p = k.poin.get(&k.pemenang).copied().unwrap_or(0);
@@ -443,7 +575,7 @@ fn Beranda(d: Dashboard, proses: ServerAction<ProsesKonsensus>) -> impl IntoView
 
     let daftar_dm = if d.dms.is_empty() {
         view! {
-            <p class="kosong">"Belum ada penilai terdaftar. Jalankan skrip seed untuk mengisi data awal."</p>
+            <p class="kosong">"Belum ada penilai terdaftar."</p>
         }
         .into_any()
     } else {
@@ -519,7 +651,11 @@ fn Beranda(d: Dashboard, proses: ServerAction<ProsesKonsensus>) -> impl IntoView
     let krit_list = d.kriteria.clone();
 
     view! {
-        <Kerangka user=d.user.clone()>
+        <Kerangka
+            user=d.user.clone()
+            mode_db=d.mode_db.clone()
+            emulator_ui=d.emulator_ui.clone()
+        >
             <div class="hero-gabungan">
                 <section class="panggung-spotlight fokus" aria-labelledby="judul-sesi">
                     <div class="orb-latar" aria-hidden="true"></div>
@@ -675,7 +811,13 @@ fn HalamanPenilaian() -> impl IntoView {
                 match data.await {
                     Ok(Some(f)) => {
                         let user = f.user.clone();
-                        view! { <Kerangka user=user><FormNilai f=f/></Kerangka> }.into_any()
+                        let mode_db = f.mode_db.clone();
+                        let emu = f.emulator_ui.clone();
+                        view! {
+                            <Kerangka user=user mode_db=mode_db emulator_ui=emu>
+                                <FormNilai f=f/>
+                            </Kerangka>
+                        }.into_any()
                     }
                     Ok(None) => view! { <Redirect path="/login"/> }.into_any(),
                     Err(e) => {
@@ -693,8 +835,10 @@ fn FormNilai(f: FormPenilaian) -> impl IntoView {
     let kirim = ServerAction::<KirimPenilaian>::new();
     let kriteria = StoredValue::new(f.kriteria.clone());
     let alternatif = StoredValue::new(f.alternatif.clone());
+    let contoh_acuan = StoredValue::new(f.contoh_acuan.clone());
     let terkunci = f.terkunci;
     let ada_tersimpan = f.tersimpan.is_some();
+    let jabatan_label = f.user.jabatan.clone();
 
     let urutan = RwSignal::new(
         f.tersimpan
@@ -710,6 +854,7 @@ fn FormNilai(f: FormPenilaian) -> impl IntoView {
     let nilai = RwSignal::new(awal);
     let tab_alt = RwSignal::new(0usize);
     let pesan_lokal = RwSignal::new(None::<String>);
+    let belum_simpan = RwSignal::new(false);
 
     let jml_krit = f.kriteria.len();
     let jml_alt = f.alternatif.len();
@@ -724,10 +869,22 @@ fn FormNilai(f: FormPenilaian) -> impl IntoView {
     };
 
     let geser = move |i: usize, naik: bool| {
+        belum_simpan.set(true);
         urutan.update(|u| {
             let j = if naik { i - 1 } else { i + 1 };
             u.swap(i, j);
         })
+    };
+
+    let isi_acuan_jabatan = move |_| {
+        contoh_acuan.with_value(|opt| {
+            if let Some(acuan) = opt {
+                urutan.set(acuan.urutan_kriteria.clone());
+                nilai.set(acuan.nilai.clone());
+                pesan_lokal.set(None);
+                belum_simpan.set(true);
+            }
+        });
     };
 
     let on_submit = move |ev: SubmitEvent| {
@@ -759,6 +916,7 @@ fn FormNilai(f: FormPenilaian) -> impl IntoView {
             return;
         }
         pesan_lokal.set(None);
+        belum_simpan.set(false);
         kirim.dispatch(KirimPenilaian {
             input: PenilaianInput {
                 urutan_kriteria: urutan.get(),
@@ -961,6 +1119,7 @@ fn FormNilai(f: FormPenilaian) -> impl IntoView {
                                     disabled=terkunci
                                     on:click=move |_| {
                                         pesan_lokal.set(None);
+                                        belum_simpan.set(true);
                                         nilai.update(|m| {
                                             m.entry(ak_klik.clone()).or_default().insert(kk_klik.clone(), n);
                                         });
@@ -1082,6 +1241,16 @@ fn FormNilai(f: FormPenilaian) -> impl IntoView {
 
     let hasil_kirim = move || match kirim.value().get() {
         Some(Ok(p)) => {
+            if belum_simpan.get() {
+                return Some(
+                    view! {
+                        <p class="pesan kecil redup" role="status">
+                            "Ada perubahan baru yang belum disimpan. Klik Simpan perubahan penilaian untuk memperbarui skor SAW Anda."
+                        </p>
+                    }
+                    .into_any(),
+                );
+            }
             let urut = alternatif.with_value(|alts| {
                 p.ranking
                     .iter()
@@ -1097,7 +1266,7 @@ fn FormNilai(f: FormPenilaian) -> impl IntoView {
                                         <span class="alt">{nama_alt(alts, kode)}</span>
                                     </span>
                                     <span class="poin mono" title=format!("Skor SAW: {}", desimal(s, 4))>
-                                        {format!("{} / 100", indeks_100(s))}
+                                        {format!("{} / 100", indeks_100_satu(s))}
                                     </span>
                                 </div>
                                 <div class="bar-rel" aria-hidden="true">
@@ -1128,6 +1297,8 @@ fn FormNilai(f: FormPenilaian) -> impl IntoView {
         None => None,
     };
 
+    let punya_acuan = f.contoh_acuan.is_some();
+
     view! {
         <section class="panggung-spotlight ringkas fokus" aria-labelledby="judul-form">
             <div class="orb-latar" aria-hidden="true"></div>
@@ -1144,6 +1315,13 @@ fn FormNilai(f: FormPenilaian) -> impl IntoView {
                         "Susun urutan prioritas kriteria, lalu pilih skor 1 sampai 5 untuk kelima kandidat.".to_string()
                     }}
                 </p>
+                {(!terkunci && punya_acuan).then(|| view! {
+                    <div class="aksi aksi-tengah">
+                        <button type="button" class="btn sekunder" on:click=isi_acuan_jabatan>
+                            {format!("Muat nilai acuan {jabatan_label}")}
+                        </button>
+                    </div>
+                })}
             </div>
         </section>
 
@@ -1167,6 +1345,13 @@ fn FormNilai(f: FormPenilaian) -> impl IntoView {
                                 </tr>
                             </thead>
                             <tbody>{bobot_rinci}</tbody>
+                            <tfoot>
+                                <tr class="baris-total">
+                                    <td class="kode mono">"Σ"</td>
+                                    <td>"Total bobot ROC"</td>
+                                    <td class="angka-kanan total mono">"1,0000"</td>
+                                </tr>
+                            </tfoot>
                         </table>
                     </div>
                 </details>
@@ -1228,7 +1413,13 @@ fn HalamanHasil() -> impl IntoView {
                 match data.await {
                     Ok(Some(h)) => {
                         let user = h.user.clone();
-                        view! { <Kerangka user=user><Hasil h=h/></Kerangka> }.into_any()
+                        let mode_db = h.mode_db.clone();
+                        let emu = h.emulator_ui.clone();
+                        view! {
+                            <Kerangka user=user mode_db=mode_db emulator_ui=emu>
+                                <Hasil h=h/>
+                            </Kerangka>
+                        }.into_any()
                     }
                     Ok(None) => view! { <Redirect path="/login"/> }.into_any(),
                     Err(e) => {
@@ -1238,6 +1429,93 @@ fn HalamanHasil() -> impl IntoView {
                 }
             })}
         </Suspense>
+    }
+}
+
+#[component]
+fn DiagramAlurAuditE2e(
+    pemenang: String,
+    poin_juara: u32,
+    poin_maks: usize,
+    ada_seri: bool,
+) -> impl IntoView {
+    let ket_seri = if ada_seri {
+        "Tie-Break CISO Aktif"
+    } else {
+        "Tanpa Seri"
+    };
+    let label_juara = format!("{pemenang} ({poin_juara}/{poin_maks} poin)");
+    view! {
+        <div class="diagram-e2e-wrap" role="img" aria-label="Diagram Alur Audit End-to-End GDSS Pemilihan SIEM">
+            <svg viewBox="0 0 1000 220" class="diagram-e2e-svg" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <marker id="panah-e2e" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                        <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor"/>
+                    </marker>
+                </defs>
+
+                // Lajur konektor antar-tahap
+                <line x1="184" y1="110" x2="210" y2="110" class="e2e-garis" marker-end="url(#panah-e2e)"/>
+                <line x1="384" y1="110" x2="410" y2="110" class="e2e-garis" marker-end="url(#panah-e2e)"/>
+                <line x1="584" y1="110" x2="610" y2="110" class="e2e-garis" marker-end="url(#panah-e2e)"/>
+                <line x1="784" y1="110" x2="810" y2="110" class="e2e-garis" marker-end="url(#panah-e2e)"/>
+
+                // Tahap 1
+                <g transform="translate(14, 24)">
+                    <rect width="170" height="172" rx="14" class="e2e-kotak"/>
+                    <text x="16" y="30" class="e2e-tahap">"TAHAP 1 · AUTH & INPUT"</text>
+                    <text x="16" y="56" class="e2e-judul">"3 Akun Independen"</text>
+                    <text x="16" y="82" class="e2e-sub">"• CISO (Level 3)"</text>
+                    <text x="16" y="102" class="e2e-sub">"• SOC Analyst (Level 2)"</text>
+                    <text x="16" y="122" class="e2e-sub">"• Network Admin (Level 1)"</text>
+                    <text x="16" y="152" class="e2e-lencana">"Cookie HttpOnly · Rahasia"</text>
+                </g>
+
+                // Tahap 2
+                <g transform="translate(214, 24)">
+                    <rect width="170" height="172" rx="14" class="e2e-kotak"/>
+                    <text x="16" y="30" class="e2e-tahap">"TAHAP 2 · PEMBOBOTAN"</text>
+                    <text x="16" y="56" class="e2e-judul">"Rank Order Centroid"</text>
+                    <text x="16" y="82" class="e2e-sub">"Urutan 5 kriteria C1..C5"</text>
+                    <text x="16" y="102" class="e2e-sub">"w₁=0,4567 .. w₅=0,0400"</text>
+                    <text x="16" y="122" class="e2e-sub">"Konsisten tanpa tebak %"</text>
+                    <text x="16" y="152" class="e2e-lencana">"Σ Bobot = 1,0000"</text>
+                </g>
+
+                // Tahap 3
+                <g transform="translate(414, 24)">
+                    <rect width="170" height="172" rx="14" class="e2e-kotak"/>
+                    <text x="16" y="30" class="e2e-tahap">"TAHAP 3 · PERANGKINGAN"</text>
+                    <text x="16" y="56" class="e2e-judul">"Metode SAW"</text>
+                    <text x="16" y="82" class="e2e-sub">"C1 Cost: r = min(x) / x"</text>
+                    <text x="16" y="102" class="e2e-sub">"C2-C5 Benefit: r = x / max"</text>
+                    <text x="16" y="122" class="e2e-sub">"Skor Vᵢ = Σ (wⱼ × rᵢⱼ)"</text>
+                    <text x="16" y="152" class="e2e-lencana">"3 Ranking Individual"</text>
+                </g>
+
+                // Tahap 4
+                <g transform="translate(614, 24)">
+                    <rect width="170" height="172" rx="14" class="e2e-kotak"/>
+                    <text x="16" y="30" class="e2e-tahap">"TAHAP 4 · RBAC & VOTING"</text>
+                    <text x="16" y="56" class="e2e-judul">"Borda Count"</text>
+                    <text x="16" y="82" class="e2e-sub">"Otorisasi: Level == 3 (CISO)"</text>
+                    <text x="16" y="102" class="e2e-sub">"Konversi #1=4p .. #5=0p"</text>
+                    <text x="16" y="122" class="e2e-sub">{ket_seri}</text>
+                    <text x="16" y="152" class="e2e-lencana">"Non-CISO Ditolak Server"</text>
+                </g>
+
+                // Tahap 5
+                <g transform="translate(814, 24)">
+                    <rect width="172" height="172" rx="14" class="e2e-kotak juara-kotak"/>
+                    <text x="16" y="30" class="e2e-tahap emas-svg">"TAHAP 5 · KONSENSUS"</text>
+                    <text x="16" y="56" class="e2e-judul emas-svg">"Keputusan Terkunci"</text>
+                    <text x="16" y="84" class="e2e-sub">{label_juara}</text>
+                    <text x="16" y="104" class="e2e-sub">"Form penilaian read-only"</text>
+                    <text x="16" y="124" class="e2e-sub">"Terbuka bagi semua DM"</text>
+                    <text x="16" y="152" class="e2e-lencana emas-svg">"Firestore + Audit E2E"</text>
+                </g>
+            </svg>
+        </div>
     }
 }
 
@@ -1273,6 +1551,13 @@ fn Hasil(h: HasilData) -> impl IntoView {
         .filter(|p| p.ranking.first().map(|x| x == &k.pemenang).unwrap_or(false))
         .count();
 
+    // Hitung frekuensi poin Borda untuk menandai kandidat seri yang diputuskan tie-breaker CISO
+    let mut frek_poin: BTreeMap<u32, usize> = BTreeMap::new();
+    for p in k.poin.values() {
+        *frek_poin.entry(*p).or_insert(0) += 1;
+    }
+    let ada_seri = frek_poin.values().any(|&c| c > 1);
+
     let kepala_dm = h
         .penilaian
         .iter()
@@ -1285,6 +1570,7 @@ fn Hasil(h: HasilData) -> impl IntoView {
         .enumerate()
         .map(|(i, kode)| {
             let poin = k.poin.get(kode).copied().unwrap_or(0);
+            let is_seri = frek_poin.get(&poin).copied().unwrap_or(0) > 1;
             let lebar = format!(
                 "width: {:.1}%",
                 (poin as f64 / poin_maks_kandidat.max(1) as f64) * 100.0
@@ -1293,11 +1579,18 @@ fn Hasil(h: HasilData) -> impl IntoView {
                 .penilaian
                 .iter()
                 .map(|p| {
-                    let pos = p.ranking.iter().position(|x| x == kode).map(|x| x + 1).unwrap_or(0);
+                    let pos = p
+                        .ranking
+                        .iter()
+                        .position(|x| x == kode)
+                        .map(|x| x + 1)
+                        .unwrap_or(0);
                     let p_dm = m.saturating_sub(pos);
                     view! {
-                        <td class="angka-tengah" title=format!("Peringkat #{pos} ({p_dm} poin)")>
-                            <span class="chip-peringkat mono" class:chip-satu=pos == 1>{format!("#{pos}")}</span>
+                        <td class="angka-tengah" title=format!("Peringkat #{pos} = +{p_dm} poin Borda")>
+                            <span class="chip-peringkat mono" class:chip-satu=pos == 1>
+                                {format!("#{pos} · +{p_dm}")}
+                            </span>
                         </td>
                     }
                 })
@@ -1307,7 +1600,12 @@ fn Hasil(h: HasilData) -> impl IntoView {
                     <td class="kode mono">{i + 1}</td>
                     <th scope="row">
                         <div class="sel-bar">
-                            <span>{h.nama_alternatif(kode)}</span>
+                            <div class="baris-kandidat-rekap">
+                                <span>{h.nama_alternatif(kode)}</span>
+                                {is_seri.then(|| view! {
+                                    <span class="lencana-seri mono">"Tie-break CISO"</span>
+                                })}
+                            </div>
                             <div class="bar-rel kecil-bar" aria-hidden="true">
                                 <span class="bar-isi" style=lebar></span>
                             </div>
@@ -1358,8 +1656,8 @@ fn Hasil(h: HasilData) -> impl IntoView {
                                     <span class="no mono">{idx + 1}</span>
                                     <span class="alt">{h.nama_alternatif(kode)}</span>
                                 </span>
-                                <span class="poin mono" title=format!("Skor SAW: {}", desimal(s, 4))>
-                                    {indeks_100(s)}
+                                <span class="poin mono" title=format!("Skor SAW 4 desimal: {}", desimal(s, 4))>
+                                    {indeks_100_satu(s)}
                                 </span>
                             </div>
                             <div class="bar-rel tipis" aria-hidden="true">
@@ -1386,7 +1684,7 @@ fn Hasil(h: HasilData) -> impl IntoView {
                             <dd>{fokus_utama}</dd>
                         </div>
                     </dl>
-                    <h4>"Indeks preferensi SAW (0 sampai 100)"</h4>
+                    <h4>"Indeks preferensi SAW (0,0 sampai 100,0)"</h4>
                     <ol class="bar-daftar">{daftar_skor}</ol>
                 </article>
             }
@@ -1397,35 +1695,66 @@ fn Hasil(h: HasilData) -> impl IntoView {
         .penilaian
         .iter()
         .map(|p| {
+            let rincian = rincian_saw(&h.kriteria, &p.nilai, &p.bobot);
+            let total_bobot: f64 = p.bobot.values().sum();
+
             let baris_roc = p
                 .urutan_kriteria
                 .iter()
                 .enumerate()
                 .map(|(i, kode)| {
-                    let nama = h
-                        .kriteria
-                        .iter()
-                        .find(|x| &x.kode == kode)
+                    let kr_opt = h.kriteria.iter().find(|x| &x.kode == kode);
+                    let nama = kr_opt
                         .map(|x| x.nama.clone())
                         .unwrap_or_else(|| kode.clone());
+                    let sifat = match kr_opt.map(|x| x.jenis) {
+                        Some(Jenis::Cost) => "Cost",
+                        _ => "Benefit",
+                    };
                     let w = p.bobot.get(kode).copied().unwrap_or(0.0);
                     view! {
                         <tr>
                             <td class="kode mono">{i + 1}</td>
                             <td>{format!("{kode} · {nama}")}</td>
+                            <td class="kode mono">{sifat}</td>
                             <td class="angka-kanan mono">{desimal(w, 4)}</td>
                         </tr>
                     }
                 })
                 .collect_view();
 
-            let kepala_k = h
+            let kepala_k1 = h
                 .kriteria
                 .iter()
                 .map(|kr| view! { <th scope="col" class="angka-tengah mono">{kr.kode.clone()}</th> })
                 .collect_view();
 
-            let baris_saw = p
+            let kepala_k2 = h
+                .kriteria
+                .iter()
+                .map(|kr| view! { <th scope="col" class="angka-tengah mono">{kr.kode.clone()}</th> })
+                .collect_view();
+
+            let kepala_k3 = h
+                .kriteria
+                .iter()
+                .map(|kr| view! { <th scope="col" class="angka-tengah mono">{kr.kode.clone()}</th> })
+                .collect_view();
+
+            let sel_acuan = h
+                .kriteria
+                .iter()
+                .map(|kr| {
+                    let ac = rincian.acuan.get(&kr.kode).copied().unwrap_or(1);
+                    let lbl = match kr.jenis {
+                        Jenis::Cost => format!("min={ac}"),
+                        Jenis::Benefit => format!("max={ac}"),
+                    };
+                    view! { <td class="angka-tengah kode mono">{lbl}</td> }
+                })
+                .collect_view();
+
+            let baris_mentah = p
                 .ranking
                 .iter()
                 .enumerate()
@@ -1443,13 +1772,71 @@ fn Hasil(h: HasilData) -> impl IntoView {
                             view! { <td class="angka-tengah mono">{v}</td> }
                         })
                         .collect_view();
-                    let s = p.skor.get(kode).copied().unwrap_or(0.0);
                     view! {
                         <tr>
                             <td class="kode mono">{i + 1}</td>
                             <th scope="row">{h.nama_alternatif(kode)}</th>
                             {sel_mentah}
+                        </tr>
+                    }
+                })
+                .collect_view();
+
+            let baris_norm = p
+                .ranking
+                .iter()
+                .enumerate()
+                .map(|(i, kode)| {
+                    let sel_r = h
+                        .kriteria
+                        .iter()
+                        .map(|kr| {
+                            let r = rincian
+                                .normalisasi
+                                .get(kode)
+                                .and_then(|row| row.get(&kr.kode))
+                                .copied()
+                                .unwrap_or(0.0);
+                            view! { <td class="angka-tengah mono">{desimal(r, 4)}</td> }
+                        })
+                        .collect_view();
+                    view! {
+                        <tr>
+                            <td class="kode mono">{i + 1}</td>
+                            <th scope="row">{h.nama_alternatif(kode)}</th>
+                            {sel_r}
+                        </tr>
+                    }
+                })
+                .collect_view();
+
+            let baris_terbobot = p
+                .ranking
+                .iter()
+                .enumerate()
+                .map(|(i, kode)| {
+                    let sel_y = h
+                        .kriteria
+                        .iter()
+                        .map(|kr| {
+                            let y = rincian
+                                .terbobot
+                                .get(kode)
+                                .and_then(|row| row.get(&kr.kode))
+                                .copied()
+                                .unwrap_or(0.0);
+                            view! { <td class="angka-tengah mono">{desimal(y, 4)}</td> }
+                        })
+                        .collect_view();
+                    let s = p.skor.get(kode).copied().unwrap_or(0.0);
+                    let poin_b = m.saturating_sub(i + 1);
+                    view! {
+                        <tr class:juara=i == 0>
+                            <td class="kode mono">{i + 1}</td>
+                            <th scope="row">{h.nama_alternatif(kode)}</th>
+                            {sel_y}
                             <td class="angka-kanan total mono">{desimal(s, 4)}</td>
+                            <td class="angka-kanan kode mono">{format!("+{poin_b}")}</td>
                         </tr>
                     }
                 })
@@ -1457,33 +1844,86 @@ fn Hasil(h: HasilData) -> impl IntoView {
 
             view! {
                 <div class="blok-teknis">
-                    <h3>{format!("{} ({})", p.jabatan, p.nama)}</h3>
+                    <h3>{format!("{} ({}) · Level {}", p.jabatan, p.nama, p.level)}</h3>
                     <p class="kecil redup mono">{format!("Tercatat {}", waktu_tampil(&p.dikirim_pada))}</p>
                     <div class="grid-dua">
                         <div>
-                            <h4>"Bobot ROC (4 desimal)"</h4>
+                            <h4>"A. Bobot Kriteria ROC (wⱼ, 4 desimal)"</h4>
                             <div class="tabel-wrap">
                                 <table>
                                     <thead>
-                                        <tr><th scope="col">"#"</th><th scope="col">"Kriteria"</th><th scope="col" class="angka-kanan">"Bobot"</th></tr>
+                                        <tr>
+                                            <th scope="col">"#"</th>
+                                            <th scope="col">"Kriteria"</th>
+                                            <th scope="col">"Sifat"</th>
+                                            <th scope="col" class="angka-kanan">"Bobot"</th>
+                                        </tr>
                                     </thead>
                                     <tbody>{baris_roc}</tbody>
+                                    <tfoot>
+                                        <tr class="baris-total">
+                                            <td class="kode mono">"Σ"</td>
+                                            <td colspan="2">"Total bobot ROC"</td>
+                                            <td class="angka-kanan total mono">{desimal(total_bobot, 4)}</td>
+                                        </tr>
+                                    </tfoot>
                                 </table>
                             </div>
                         </div>
                         <div>
-                            <h4>"Matriks skor mentah (1 sampai 5) & hasil SAW"</h4>
+                            <h4>"B. Matriks Nilai Mentah (xᵢⱼ, 1–5) & Acuan Kolom"</h4>
                             <div class="tabel-wrap">
                                 <table>
                                     <thead>
                                         <tr>
                                             <th scope="col">"#"</th>
                                             <th scope="col">"Kandidat"</th>
-                                            {kepala_k}
-                                            <th scope="col" class="angka-kanan">"SAW"</th>
+                                            {kepala_k1}
                                         </tr>
                                     </thead>
-                                    <tbody>{baris_saw}</tbody>
+                                    <tbody>{baris_mentah}</tbody>
+                                    <tfoot>
+                                        <tr class="baris-total">
+                                            <td class="kode mono">"*"</td>
+                                            <td>"Acuan normalisasi"</td>
+                                            {sel_acuan}
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tumpuk-audit">
+                        <div>
+                            <h4>"C. Matriks Ternormalisasi SAW (rᵢⱼ, 4 desimal)"</h4>
+                            <div class="tabel-wrap">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">"#"</th>
+                                            <th scope="col">"Kandidat"</th>
+                                            {kepala_k2}
+                                        </tr>
+                                    </thead>
+                                    <tbody>{baris_norm}</tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div>
+                            <h4>"D. Matriks Terbobot (wⱼ×rᵢⱼ), Skor SAW (Vᵢ) & Poin Borda"</h4>
+                            <div class="tabel-wrap">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">"#"</th>
+                                            <th scope="col">"Kandidat"</th>
+                                            {kepala_k3}
+                                            <th scope="col" class="angka-kanan">"SAW (Vᵢ)"</th>
+                                            <th scope="col" class="angka-kanan">"Borda"</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>{baris_terbobot}</tbody>
                                 </table>
                             </div>
                         </div>
@@ -1493,6 +1933,8 @@ fn Hasil(h: HasilData) -> impl IntoView {
         })
         .collect_view();
 
+    let nama_pemenang = h.nama_alternatif(&k.pemenang);
+
     view! {
         <div class="hero-gabungan">
             <section class="panggung-spotlight fokus" aria-labelledby="judul-pemenang">
@@ -1500,7 +1942,7 @@ fn Hasil(h: HasilData) -> impl IntoView {
                 <div class="spotlight-isi">
                     <p class="kapsul-eyebrow">"Keputusan konsensus kelompok"</p>
                     <h1 id="judul-pemenang" class="judul-dua-warna">
-                        <span class="aksen-emas">{h.nama_alternatif(&k.pemenang)}</span>
+                        <span class="aksen-emas">{nama_pemenang.clone()}</span>
                     </h1>
                     <p class="status">
                         {format!(
@@ -1535,7 +1977,7 @@ fn Hasil(h: HasilData) -> impl IntoView {
             <div class="kepala-panel">
                 <h2 id="judul-rekap">"Perolehan poin voting Borda"</h2>
                 <span class="hitung mono">
-                    {format!("#1 = {} poin · #{} = 0 poin", m.saturating_sub(1), m)}
+                    {format!("#1 = +{} poin · #{} = +0 poin", m.saturating_sub(1), m)}
                 </span>
             </div>
             <div class="tabel-wrap">
@@ -1556,13 +1998,25 @@ fn Hasil(h: HasilData) -> impl IntoView {
         <section aria-labelledby="judul-sudut-pandang">
             <div class="judul-bagian">
                 <h2 id="judul-sudut-pandang">"Perbandingan sudut pandang penilai"</h2>
-                <p class="kecil redup tanpa-margin">"Ringkasan pilihan utama dan indeks SAW (skala 0 sampai 100) dari tiap jabatan."</p>
+                <p class="kecil redup tanpa-margin">"Ringkasan pilihan utama dan indeks SAW (skala 0,0 sampai 100,0) dari tiap jabatan."</p>
             </div>
             <div class="grid-individu">{kartu_individu}</div>
         </section>
 
+        <details class="panel rincian-teknis" open>
+            <summary>"Alur Arsitektur & Audit End-to-End (Visual Swimlane E2E)"</summary>
+            <div class="rincian-teknis-isi">
+                <DiagramAlurAuditE2e
+                    pemenang=nama_pemenang
+                    poin_juara=poin_juara
+                    poin_maks=poin_maks_kandidat
+                    ada_seri=ada_seri
+                />
+            </div>
+        </details>
+
         <details class="panel rincian-teknis">
-            <summary>"Buka rincian perhitungan matematis lengkap (Bobot ROC, matriks nilai 1 sampai 5, dan skor SAW 4 desimal)"</summary>
+            <summary>"Buka rincian perhitungan matematis lengkap (Bobot ROC, matriks mentah X, normalisasi R, matriks terbobot W×R, dan skor SAW 4 desimal)"</summary>
             <div class="rincian-teknis-isi">
                 {tabel_teknis_dm}
             </div>

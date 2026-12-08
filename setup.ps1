@@ -64,23 +64,54 @@ if (-not $py) {
 }
 Write-Ok "Python $($py[2]) tersedia ($($py[0]))"
 
-# 2. Java >= 11 (wajib untuk Cloud Firestore Emulator)
-$hasJava = $false
-try {
-    $null = & cmd.exe /c "java -version >nul 2>&1"
-    if ($LASTEXITCODE -eq 0) { $hasJava = $true }
-} catch {}
-if (-not $hasJava -and (Get-Command winget -ErrorAction SilentlyContinue)) {
-    Write-Info "Java belum ditemukan, memasang Eclipse Temurin JRE 21 via winget..."
+# 2. Java >= 21 (wajib untuk Cloud Firestore Emulator pada Firebase CLI v15+)
+if (-not $env:JAVA_TOOL_OPTIONS) {
+    $env:JAVA_TOOL_OPTIONS = "-Xms16m -Xmx160m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:CICompilerCount=1 -XX:ReservedCodeCacheSize=32m -XX:CompressedClassSpaceSize=32m -XX:MaxMetaspaceSize=96m -Xss512k"
+}
+function Get-JavaMajor([string]$JavaExe) {
+    try {
+        $jdkHome = Split-Path -Parent (Split-Path -Parent $JavaExe)
+        $relFile = Join-Path $jdkHome "release"
+        if (Test-Path $relFile) {
+            $txt = Get-Content $relFile -Raw -ErrorAction SilentlyContinue
+            if ($txt -match 'JAVA_VERSION="(\d+)') { return [int]$Matches[1] }
+        }
+    } catch {}
+    try {
+        $psi = New-Object System.Diagnostics.ProcessStartInfo
+        $psi.FileName = $JavaExe; $psi.Arguments = "-version"
+        $psi.RedirectStandardError = $true; $psi.RedirectStandardOutput = $true
+        $psi.UseShellExecute = $false; $psi.CreateNoWindow = $true
+        $proc = [System.Diagnostics.Process]::Start($psi)
+        $out = $proc.StandardError.ReadToEnd() + "`n" + $proc.StandardOutput.ReadToEnd()
+        $proc.WaitForExit()
+        if ($out -match 'version "(\d+)') { return [int]$Matches[1] }
+    } catch {}
+    return 0
+}
+function Find-Java21 {
+    $cur = Get-Command java -ErrorAction SilentlyContinue
+    if ($cur -and (Get-JavaMajor $cur.Source) -ge 21) { return $cur.Source }
+    foreach ($root in @("C:\Program Files\Eclipse Adoptium","C:\Program Files\Java","C:\Program Files\Microsoft","C:\Program Files\Zulu","C:\Program Files\Amazon Corretto",(Join-Path $env:LOCALAPPDATA "Programs"))) {
+        if (-not (Test-Path $root)) { continue }
+        foreach ($d in (Get-ChildItem -Path $root -Directory -ErrorAction SilentlyContinue)) {
+            $exe = Join-Path $d.FullName "bin\java.exe"
+            if ((Test-Path $exe) -and (Get-JavaMajor $exe) -ge 21) { return $exe }
+        }
+    }
+    return $null
+}
+$java21 = Find-Java21
+if (-not $java21 -and (Get-Command winget -ErrorAction SilentlyContinue)) {
+    Write-Info "Java >= 21 belum ditemukan, memasang Eclipse Temurin JRE 21 via winget..."
     winget install -e --id EclipseAdoptium.Temurin.21.JRE --accept-package-agreements --accept-source-agreements
     Refresh-Path
-    $null = & cmd.exe /c "java -version >nul 2>&1"
-    if ($LASTEXITCODE -eq 0) { $hasJava = $true }
+    $java21 = Find-Java21
 }
-if (-not $hasJava) {
-    Stop-Fail "Java (JRE/JDK >= 11, disarankan 21) belum terpasang. Unduh dari https://adoptium.net/"
+if (-not $java21) {
+    Stop-Fail "Java (JRE/JDK >= 21) belum terpasang. Unduh dari https://adoptium.net/"
 }
-Write-Ok "Java tersedia"
+Write-Ok "Java >= 21 tersedia ($java21)"
 
 # 3. Node.js & npm (wajib untuk Firebase CLI)
 if (-not (Get-Command node -ErrorAction SilentlyContinue) -or -not (Get-Command npm -ErrorAction SilentlyContinue)) {

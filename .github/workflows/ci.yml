@@ -38,11 +38,13 @@ jobs:
           cargo check --features ssr
           cargo check --lib --features hydrate --target wasm32-unknown-unknown
 
-      - name: Unit test (ROC, SAW, Borda)
+      - name: Unit test (ROC, SAW, Borda & Simulasi 3 DM)
         run: cargo test --features ssr --lib
 
-      - name: Build lengkap
-        run: cargo leptos build
+      - name: Build lengkap & verifikasi audit CLI
+        run: |
+          cargo leptos build
+          ./target/debug/gdss-siem --eval
 
   check-windows:
     name: Build & Test (Windows)
@@ -52,7 +54,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Validasi sintaks skrip PowerShell & Python
+      - name: Validasi sintaks skrip PowerShell, Python & generator Visio
         shell: pwsh
         run: |
           foreach ($f in @("setup.ps1", "run.ps1", "scripts/package_release.ps1")) {
@@ -64,7 +66,8 @@ jobs:
             }
             Write-Host "OK: $f"
           }
-          python -m py_compile scripts/seed_emulator.py
+          python -m py_compile scripts/seed_emulator.py scripts/generate_visio.py
+          python scripts/generate_visio.py
 
       - name: Pasang Rust stable
         uses: dtolnay/rust-toolchain@stable
@@ -79,7 +82,7 @@ jobs:
           cargo check --features ssr
           cargo check --lib --features hydrate --target wasm32-unknown-unknown
 
-      - name: Unit test Windows (ROC, SAW, Borda)
+      - name: Unit test Windows (ROC, SAW, Borda & Simulasi 3 DM)
         run: cargo test --features ssr --lib
 
   lint:
@@ -103,7 +106,8 @@ jobs:
           cargo clippy --features ssr -- -D warnings
           cargo clippy --lib --features hydrate --target wasm32-unknown-unknown -- -D warnings
 
-      - name: Validasi sintaks Python & Bash
+      - name: Validasi sintaks Python, VSDX & Bash
         run: |
-          python3 -m py_compile scripts/seed_emulator.py
+          python3 -m py_compile scripts/seed_emulator.py scripts/generate_visio.py
+          python3 scripts/generate_visio.py
           bash -n setup.sh run.sh scripts/dev.sh scripts/package_release.sh

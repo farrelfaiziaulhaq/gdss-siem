@@ -1,0 +1,174 @@
+{
+  "sesi": {
+    "id": "pemilihan-siem-2026",
+    "judul": "Pemilihan SIEM untuk tim SOC",
+    "status": "penilaian"
+  },
+  "akun": [
+    {
+      "uid": "uid-ciso-01",
+      "email": "ciso@gdss-siem.test",
+      "password": "ciso-gdss-2026",
+      "nama": "Decision Maker 1",
+      "jabatan": "CISO",
+      "level": 3
+    },
+    {
+      "uid": "uid-soc-02",
+      "email": "soc@gdss-siem.test",
+      "password": "soc-gdss-2026",
+      "nama": "Decision Maker 2",
+      "jabatan": "SOC Analyst",
+      "level": 2
+    },
+    {
+      "uid": "uid-netadmin-03",
+      "email": "netadmin@gdss-siem.test",
+      "password": "netadmin-gdss-2026",
+      "nama": "Decision Maker 3",
+      "jabatan": "Network Admin",
+      "level": 1
+    }
+  ],
+  "kriteria": [
+    {
+      "kode": "C1",
+      "nama": "Biaya lisensi",
+      "jenis": "cost",
+      "urutan": 1,
+      "deskripsi": "Biaya lisensi atau langganan untuk sekitar 50 endpoint dan perangkat jaringan.",
+      "skala": [
+        "Tanpa biaya lisensi untuk fitur inti",
+        "Gratis, tetapi fitur penting perlu langganan",
+        "Berbayar, di bawah US$300 per bulan",
+        "Berbayar, US$300 sampai US$1.000 per bulan",
+        "Di atas US$1.000 per bulan atau hanya lewat penawaran"
+      ]
+    },
+    {
+      "kode": "C2",
+      "nama": "Fitur alerting",
+      "jenis": "benefit",
+      "urutan": 2,
+      "deskripsi": "Kanal notifikasi, rule yang dapat dikustom, korelasi kejadian, dan eskalasi.",
+      "skala": [
+        "Tidak ada alert otomatis pada edisi yang dipakai",
+        "Alert dasar lewat satu kanal",
+        "Beberapa kanal dengan rule ambang sederhana",
+        "Banyak kanal termasuk webhook atau chat, rule dapat dikustom",
+        "Korelasi lintas sumber dan rule terpetakan ke MITRE ATT&CK"
+      ]
+    },
+    {
+      "kode": "C3",
+      "nama": "Integrasi log",
+      "jenis": "benefit",
+      "urutan": 3,
+      "deskripsi": "Ragam sumber log yang dapat diterima: syslog, Windows Event Log, agen, cloud, API.",
+      "skala": [
+        "Hanya metrik, tanpa pengumpulan log",
+        "Syslog atau satu jenis sumber log",
+        "Syslog dan Windows Event Log",
+        "Agen multi-OS, syslog, Windows, dan API",
+        "Ratusan integrasi siap pakai termasuk layanan cloud"
+      ]
+    },
+    {
+      "kode": "C4",
+      "nama": "Kemudahan penggunaan",
+      "jenis": "benefit",
+      "urutan": 4,
+      "deskripsi": "Usaha instalasi, kebutuhan hardware, dan kurva belajar bagi tim kecil.",
+      "skala": [
+        "Instalasi dan operasi butuh tim khusus",
+        "Banyak komponen, kurva belajar tinggi",
+        "Perlu konfigurasi manual yang cukup banyak",
+        "Installer all-in-one dan dokumentasi jelas",
+        "Dapat dipakai satu admin dalam satu hari"
+      ]
+    },
+    {
+      "kode": "C5",
+      "nama": "Komunitas dan dukungan",
+      "jenis": "benefit",
+      "urutan": 5,
+      "deskripsi": "Dokumentasi, forum, repositori terbuka, dan ketersediaan dukungan berbayar.",
+      "skala": [
+        "Dokumentasi minim, tanpa forum aktif",
+        "Dokumentasi resmi saja",
+        "Forum resmi dan dukungan berbayar",
+        "Komunitas aktif dan dukungan berbayar",
+        "Komunitas sangat besar, repositori terbuka, dukungan berbayar"
+      ]
+    }
+  ],
+  "alternatif": [
+    {
+      "kode": "A1",
+      "nama": "Wazuh",
+      "kategori": "SIEM dan XDR",
+      "lisensi": "Open source, tanpa biaya lisensi",
+      "ringkasan": "Agen untuk Linux, Windows, dan macOS dengan rule yang dipetakan ke MITRE ATT&CK, FIM, deteksi kerentanan, serta modul kepatuhan PCI DSS dan GDPR. Tersedia installer all-in-one."
+    },
+    {
+      "kode": "A2",
+      "nama": "Splunk Enterprise Security",
+      "kategori": "SIEM komersial",
+      "lisensi": "Proprietary, harga lewat penawaran",
+      "ringkasan": "Platform log dengan Enterprise Security dan Risk-Based Alerting. Edisi gratis dibatasi 500 MB per hari dan tidak memiliki alerting. Referensi hardware single-instance memakai 12 GB RAM."
+    },
+    {
+      "kode": "A3",
+      "nama": "Elastic Security (ELK)",
+      "kategori": "SIEM",
+      "lisensi": "Tier Basic gratis, konektor notifikasi berbayar",
+      "ringkasan": "Lebih dari 400 integrasi siap pakai dan detection engine dengan pemetaan MITRE ATT&CK. Pada tier Basic, notifikasi email, webhook, dan Slack belum tersedia."
+    },
+    {
+      "kode": "A4",
+      "nama": "Zabbix",
+      "kategori": "Monitoring infrastruktur",
+      "lisensi": "AGPLv3, tanpa biaya lisensi",
+      "ringkasan": "Pemantauan ketersediaan dan kinerja lewat agen, SNMP, dan log file, dengan notifikasi email, SMS, webhook, dan eskalasi. Tidak memiliki korelasi ancaman keamanan seperti SIEM."
+    },
+    {
+      "kode": "A5",
+      "nama": "PRTG Network Monitor",
+      "kategori": "Monitoring jaringan",
+      "lisensi": "Langganan per sensor, mulai US$200 per bulan",
+      "ringkasan": "Pemantauan jaringan berbasis sensor (SNMP, flow, syslog, Windows Event Log) yang hanya berjalan di Windows. Notifikasi ke email, Teams, Slack, dan webhook, tanpa fitur deteksi ancaman."
+    }
+  ],
+  "contoh_penilaian": {
+    "CISO": {
+      "urutan_kriteria": ["C2", "C1", "C3", "C5", "C4"],
+      "nilai": {
+        "A1": { "C1": 1, "C2": 5, "C3": 4, "C4": 4, "C5": 5 },
+        "A2": { "C1": 5, "C2": 5, "C3": 5, "C4": 2, "C5": 4 },
+        "A3": { "C1": 2, "C2": 3, "C3": 5, "C4": 2, "C5": 5 },
+        "A4": { "C1": 1, "C2": 3, "C3": 3, "C4": 3, "C5": 4 },
+        "A5": { "C1": 3, "C2": 3, "C3": 3, "C4": 4, "C5": 3 }
+      }
+    },
+    "SOC Analyst": {
+      "urutan_kriteria": ["C2", "C3", "C4", "C5", "C1"],
+      "nilai": {
+        "A1": { "C1": 1, "C2": 5, "C3": 4, "C4": 4, "C5": 5 },
+        "A2": { "C1": 5, "C2": 5, "C3": 5, "C4": 3, "C5": 4 },
+        "A3": { "C1": 2, "C2": 4, "C3": 5, "C4": 2, "C5": 5 },
+        "A4": { "C1": 1, "C2": 3, "C3": 3, "C4": 3, "C5": 4 },
+        "A5": { "C1": 3, "C2": 3, "C3": 3, "C4": 4, "C5": 3 }
+      }
+    },
+    "Network Admin": {
+      "urutan_kriteria": ["C3", "C4", "C5", "C2", "C1"],
+      "nilai": {
+        "A1": { "C1": 1, "C2": 4, "C3": 4, "C4": 3, "C5": 5 },
+        "A2": { "C1": 5, "C2": 5, "C3": 5, "C4": 2, "C5": 4 },
+        "A3": { "C1": 2, "C2": 3, "C3": 5, "C4": 2, "C5": 5 },
+        "A4": { "C1": 1, "C2": 4, "C3": 4, "C4": 4, "C5": 4 },
+        "A5": { "C1": 3, "C2": 4, "C3": 3, "C4": 5, "C5": 3 }
+      }
+    }
+  }
+}

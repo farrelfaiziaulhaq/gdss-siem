@@ -5,12 +5,36 @@
 async fn main() {
     use axum::Router;
     use gdss_siem::app::*;
+    use gdss_siem::firebase::{cetak_audit_matematis_cli, init_with_config, InitConfig};
+    use gdss_siem::model::SkenarioDemo;
     use leptos::logging::log;
     use leptos::prelude::*;
     use leptos_axum::{generate_route_list, LeptosRoutes};
 
-    // Klien Firebase (Auth + Firestore) dibuat sekali saat server mulai.
-    gdss_siem::firebase::init().await;
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if args.iter().any(|a| a == "--eval" || a == "--audit") {
+        cetak_audit_matematis_cli();
+        return;
+    }
+
+    let mut skenario_awal = None;
+    let mut paksa_offline = false;
+    for arg in &args {
+        match arg.as_str() {
+            "--reset" => skenario_awal = Some(SkenarioDemo::Kosong),
+            "--contoh" => skenario_awal = Some(SkenarioDemo::SiapVoting),
+            "--konsensus" => skenario_awal = Some(SkenarioDemo::KonsensusSelesai),
+            "--offline" | "--no-emulator" => paksa_offline = true,
+            _ => {}
+        }
+    }
+
+    // Klien Firebase (Auth + Firestore + Mirror Lokal Terpadu) disiapkan otomatis saat server mulai.
+    init_with_config(InitConfig {
+        skenario_awal,
+        paksa_offline,
+    })
+    .await;
 
     let conf = get_configuration(None).unwrap();
     let addr = conf.leptos_options.site_addr;

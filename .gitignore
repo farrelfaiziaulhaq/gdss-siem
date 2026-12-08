@@ -4,6 +4,10 @@ dist/
 .firebase-emulator.log
 *-debug.log
 *.log
+hs_err_pid*
+replay_pid*
+data/runtime_firestore_mirror.json
+data/runtime_firestore_mirror.json.tmp
 node_modules/
 .DS_Store
 __pycache__/

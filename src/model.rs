@@ -6,6 +6,28 @@ use std::collections::BTreeMap;
 /// Identitas sesi keputusan yang aktif. Satu proyek ini hanya memakai satu sesi.
 pub const SESI_ID: &str = "pemilihan-siem-2026";
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SkenarioDemo {
+    /// 0 dari 3 DM menilai (siap demo input dari nol).
+    Kosong,
+    /// 3 dari 3 DM sudah menilai lengkap (siap CISO klik Proses voting Borda).
+    SiapVoting,
+    /// 3 dari 3 DM menilai + konsensus Borda telah ditetapkan (Wazuh terpilih).
+    KonsensusSelesai,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct StatusSesiPublik {
+    pub mode_db: String,
+    pub emulator_aktif: bool,
+    pub emulator_ui: Option<String>,
+    pub jumlah_dm: usize,
+    pub selesai_menilai: usize,
+    pub konsensus_selesai: bool,
+    pub pemenang: Option<String>,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Profil {
     pub uid: String,
@@ -95,6 +117,14 @@ pub struct Dashboard {
     pub konsensus: Option<Konsensus>,
     pub alternatif: Vec<Alternatif>,
     pub kriteria: Vec<Kriteria>,
+    pub mode_db: String,
+    pub emulator_ui: Option<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct PenilaianInput {
+    pub urutan_kriteria: Vec<String>,
+    pub nilai: BTreeMap<String, BTreeMap<String, u8>>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -103,14 +133,12 @@ pub struct FormPenilaian {
     pub kriteria: Vec<Kriteria>,
     pub alternatif: Vec<Alternatif>,
     pub tersimpan: Option<Penilaian>,
+    /// Nilai referensi sesuai profil jabatan untuk pengisian cepat saat demo.
+    pub contoh_acuan: Option<PenilaianInput>,
     /// true jika konsensus sudah diproses sehingga penilaian tidak dapat diubah.
     pub terkunci: bool,
-}
-
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-pub struct PenilaianInput {
-    pub urutan_kriteria: Vec<String>,
-    pub nilai: BTreeMap<String, BTreeMap<String, u8>>,
+    pub mode_db: String,
+    pub emulator_ui: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -121,6 +149,8 @@ pub struct HasilData {
     pub alternatif: Vec<Alternatif>,
     pub kriteria: Vec<Kriteria>,
     pub jumlah_dm: usize,
+    pub mode_db: String,
+    pub emulator_ui: Option<String>,
 }
 
 impl HasilData {
@@ -152,6 +182,11 @@ pub fn waktu_tampil(iso: &str) -> String {
 /// Angka desimal dengan koma, sesuai kebiasaan penulisan Indonesia.
 pub fn desimal(x: f64, digit: usize) -> String {
     format!("{x:.digit$}").replace('.', ",")
+}
+
+/// Skala indeks 0,0 sampai 100,0 (1 desimal koma) agar pembeda tipis seperti 79,0 vs 78,8 tetap terlihat jelas.
+pub fn indeks_100_satu(x: f64) -> String {
+    format!("{:.1}", x * 100.0).replace('.', ",")
 }
 
 pub fn nama_alt(list: &[Alternatif], kode: &str) -> String {

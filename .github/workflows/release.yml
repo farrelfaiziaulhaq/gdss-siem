@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Tag versi (mis. v1.0.0)"
+        description: "Tag versi (mis. v1.3.0)"
         required: true
-        default: "v1.0.0"
+        default: "v1.3.0"
 
 permissions:
   contents: write
@@ -110,27 +110,52 @@ jobs:
       - name: Daftar berkas rilis
         run: ls -lh release-assets/
 
-      - name: Terbitkan ke GitHub Releases
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
-          name: "GDSS Pemilihan SIEM ${{ github.event.inputs.tag || github.ref_name }}"
-          generate_release_notes: true
-          body: |
-            ### Paket Siap Pakai (Tanpa Perlu Install Rust / Kompilasi)
+      - name: Publikasikan GitHub Release (Dengan Retry Otomatis)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          cat << EOF > /tmp/release_notes.md
+          ### Paket Siap Pakai ${TAG} — Sekali Klik Langsung Jalan & Siap Demo UAS (Tanpa Perlu Install Rust!)
 
-            Pilih sesuai sistem operasi Anda:
+          Seluruh data master, 3 akun *decision maker*, penilaian simulasi global, dokumen Visio E2E (\`.vsdx\`), Excel (\`.xlsx\` 588 rumus), dan slide presentasi (\`.pptx\` & \`.pdf\`) **sudah tergabung penuh di dalam satu paket**:
 
-            #### Windows 10 / 11 (`x86_64`)
-            1. Unduh **`gdss-siem-${{ github.event.inputs.tag || github.ref_name }}-windows-x86_64.zip`** lalu klik kanan -> **Extract All**.
-            2. Klik dua kali **`start.bat`** (otomatis mengecek/memasang dependensi runtime, menyalakan Firebase Emulator, mengisi akun & data awal, lalu membuka `http://127.0.0.1:3000` di browser).
-            3. Tersedia juga **`demo-siap-voting.bat`** (langsung mengisi penilaian contoh 3 DM agar CISO siap menekan tombol voting) dan **`reset-data.bat`**.
+          #### 1. Windows 10 / 11 (\`x86_64\`) — Unduh Langsung
+          - **Direct Download (Latest):** [\`gdss-siem-windows-x86_64.zip\`](https://github.com/${{ github.repository }}/releases/latest/download/gdss-siem-windows-x86_64.zip) *(identik dengan \`gdss-siem-${TAG}-windows-x86_64.zip\`)*
+          1. Klik kanan file \`.zip\` -> **Extract All...**
+          2. Klik dua kali **\`start.bat\`** -> otomatis menyalakan database (Firebase Emulator + *Firestore Mirror Lokal Terpadu*), menyinkronkan data global 3 DM, dan membuka **\`http://127.0.0.1:3000\`** di browser!
+          3. Peluncur tambahan siap klik di dalam folder:
+             - **\`demo-siap-voting.bat\`**: muat 3/3 penilaian DM (tinggal login CISO -> klik **Proses voting Borda**).
+             - **\`demo-hasil-konsensus.bat\`**: muat lengkap sampai hasil konsensus selesai (**Wazuh 10 poin**).
+             - **\`reset-data.bat\`**: kosongkan ke 0/3 untuk demo pengisian dari nol.
+             - **\`start-offline.bat\`**: mode instan <1 detik tanpa Java / Firebase CLI.
+             - **\`cek-audit-perhitungan.bat\`**: cetak tabel audit matematis ROC + SAW + Borda di terminal.
+             - Folder **\`docs/\`**: berisi Visio E2E (\`.vsdx\`), Workbook Excel (\`.xlsx\`), Slide Presentasi (\`.pptx\`/\`.pdf\`), dan Panduan Tanya Jawab Dosen.
 
-            #### Linux (`x86_64`)
-            ```bash
-            curl -fL https://github.com/${{ github.repository }}/releases/download/${{ github.event.inputs.tag || github.ref_name }}/gdss-siem-${{ github.event.inputs.tag || github.ref_name }}-linux-x86_64.tar.gz | tar -xz
-            cd gdss-siem-${{ github.event.inputs.tag || github.ref_name }}-linux-x86_64
-            ./start.sh
-            ```
-          files: |
-            release-assets/*
+          #### 2. Linux (\`x86_64\`)
+          \`\`\`bash
+          curl -fL https://github.com/${{ github.repository }}/releases/latest/download/gdss-siem-linux-x86_64.tar.gz | tar -xz
+          cd gdss-siem-${TAG}-linux-x86_64
+          ./start.sh
+          \`\`\`
+          EOF
+
+          for attempt in 1 2 3 4 5 6; do
+            echo "Percobaan publikasi release ke-$attempt..."
+            if gh release view "$TAG" -R "${{ github.repository }}" >/dev/null 2>&1; then
+              if gh release upload "$TAG" release-assets/* --clobber -R "${{ github.repository }}"; then
+                echo "[OK] Artefak berhasil diunggah ke release $TAG"
+                exit 0
+              fi
+            else
+              if gh release create "$TAG" release-assets/* \
+                -R "${{ github.repository }}" \
+                --title "GDSS Pemilihan SIEM $TAG — Siap Demo 1-Klik & Audit E2E" \
+                --notes-file /tmp/release_notes.md; then
+                echo "[OK] Release $TAG berhasil diterbitkan!"
+                exit 0
+              fi
+            fi
+            sleep 5
+          done
+          exit 1
