@@ -552,12 +552,14 @@ fn Beranda(d: Dashboard, proses: ServerAction<ProsesKonsensus>) -> impl IntoView
     // Kolom kanan: 3 kartu kaca metrik nyata
     let (metrik_tiga_angka, metrik_tiga_ket) = match &d.konsensus {
         Some(k) => {
-            let p = k.poin.get(&k.pemenang).copied().unwrap_or(0);
+            let nb = k.nilai_borda.get(&k.pemenang).copied().unwrap_or(0.0);
+            let p = k.poin.get(&k.pemenang).copied().unwrap_or(0.0);
             (
-                format!("{p} poin"),
+                desimal(nb, 4),
                 format!(
-                    "{} unggul konsensus Borda",
-                    nama_alt(&alternatif, &k.pemenang)
+                    "Nilai Borda {} (Poin {})",
+                    nama_alt(&alternatif, &k.pemenang),
+                    desimal(p, 2)
                 ),
             )
         }
@@ -606,15 +608,21 @@ fn Beranda(d: Dashboard, proses: ServerAction<ProsesKonsensus>) -> impl IntoView
         .into_any()
     };
 
-    let poin_maks = ((d.alternatif.len().saturating_sub(1)) * jumlah).max(1) as f64;
     let panel_hasil = match &d.konsensus {
         Some(k) => {
             let alt = alternatif.clone();
+            let nb_maks = k
+                .nilai_borda
+                .values()
+                .copied()
+                .fold(0.0_f64, f64::max)
+                .max(0.01);
             view! {
                 <ol class="bar-daftar">
                     {k.ranking.iter().enumerate().map(|(i, kode)| {
-                        let poin = k.poin.get(kode).copied().unwrap_or(0);
-                        let lebar = format!("width: {:.1}%", (poin as f64 / poin_maks) * 100.0);
+                        let poin = k.poin.get(kode).copied().unwrap_or(0.0);
+                        let nb = k.nilai_borda.get(kode).copied().unwrap_or(0.0);
+                        let lebar = format!("width: {:.1}%", ((nb / nb_maks) * 100.0).clamp(0.0, 100.0));
                         view! {
                             <li class="bar-item" class:juara=i == 0>
                                 <div class="bar-atas">
@@ -622,7 +630,12 @@ fn Beranda(d: Dashboard, proses: ServerAction<ProsesKonsensus>) -> impl IntoView
                                         <span class="no mono">{i + 1}</span>
                                         <span class="alt">{nama_alt(&alt, kode)}</span>
                                     </span>
-                                    <span class="poin mono">{format!("{poin} poin")}</span>
+                                    <span
+                                        class="poin mono"
+                                        title=format!("Poin Borda: {} · Nilai Borda: {}", desimal(poin, 2), desimal(nb, 4))
+                                    >
+                                        {format!("{} · {}", desimal(nb, 4), desimal(poin, 2))}
+                                    </span>
                                 </div>
                                 <div class="bar-rel" aria-hidden="true">
                                     <span class="bar-isi" style=lebar></span>
@@ -1435,16 +1448,20 @@ fn HalamanHasil() -> impl IntoView {
 #[component]
 fn DiagramAlurAuditE2e(
     pemenang: String,
-    poin_juara: u32,
-    poin_maks: usize,
+    poin_juara: f64,
+    nilai_borda_juara: f64,
     ada_seri: bool,
 ) -> impl IntoView {
     let ket_seri = if ada_seri {
         "Tie-Break CISO Aktif"
     } else {
-        "Tanpa Seri"
+        "Tanpa Seri (Eksak)"
     };
-    let label_juara = format!("{pemenang} ({poin_juara}/{poin_maks} poin)");
+    let label_juara = format!(
+        "{pemenang} ({} · {})",
+        desimal(nilai_borda_juara, 4),
+        desimal(poin_juara, 2)
+    );
     view! {
         <div class="diagram-e2e-wrap" role="img" aria-label="Diagram Alur Audit End-to-End GDSS Pemilihan SIEM">
             <svg viewBox="0 0 1000 220" class="diagram-e2e-svg" xmlns="http://www.w3.org/2000/svg">
@@ -1490,18 +1507,18 @@ fn DiagramAlurAuditE2e(
                     <text x="16" y="82" class="e2e-sub">"C1 Cost: r = min(x) / x"</text>
                     <text x="16" y="102" class="e2e-sub">"C2-C5 Benefit: r = x / max"</text>
                     <text x="16" y="122" class="e2e-sub">"Skor Vᵢ = Σ (wⱼ × rᵢⱼ)"</text>
-                    <text x="16" y="152" class="e2e-lencana">"3 Ranking Individual"</text>
+                    <text x="16" y="152" class="e2e-lencana">"3 Ranking + Skor SAW"</text>
                 </g>
 
                 // Tahap 4
                 <g transform="translate(614, 24)">
                     <rect width="170" height="172" rx="14" class="e2e-kotak"/>
-                    <text x="16" y="30" class="e2e-tahap">"TAHAP 4 · RBAC & VOTING"</text>
-                    <text x="16" y="56" class="e2e-judul">"Borda Count"</text>
-                    <text x="16" y="82" class="e2e-sub">"Otorisasi: Level == 3 (CISO)"</text>
-                    <text x="16" y="102" class="e2e-sub">"Konversi #1=4p .. #5=0p"</text>
-                    <text x="16" y="122" class="e2e-sub">{ket_seri}</text>
-                    <text x="16" y="152" class="e2e-lencana">"Non-CISO Ditolak Server"</text>
+                    <text x="16" y="30" class="e2e-tahap">"TAHAP 4 · BORDA MODUL 7"</text>
+                    <text x="16" y="56" class="e2e-judul">"Weighted-Score Borda"</text>
+                    <text x="16" y="82" class="e2e-sub">"Bobot Rank #1=5 .. #5=1"</text>
+                    <text x="16" y="102" class="e2e-sub">"Poin = Σ(Skor SAW × Wᵣ)"</text>
+                    <text x="16" y="122" class="e2e-sub">{format!("Nilai = Poin/Total · {ket_seri}")}</text>
+                    <text x="16" y="152" class="e2e-lencana">"Otorisasi: Level 3 CISO"</text>
                 </g>
 
                 // Tahap 5
@@ -1543,58 +1560,135 @@ fn Hasil(h: HasilData) -> impl IntoView {
 
     let m = h.alternatif.len();
     let jml_dm_nilai = h.penilaian.len().max(1);
-    let poin_maks_kandidat = m.saturating_sub(1) * jml_dm_nilai;
-    let poin_juara = k.poin.get(&k.pemenang).copied().unwrap_or(0);
+    let bobot_borda_list: Vec<u32> = if k.bobot_borda.len() == m {
+        k.bobot_borda.clone()
+    } else {
+        crate::gdss::bobot_borda(m)
+    };
+    let poin_juara = k.poin.get(&k.pemenang).copied().unwrap_or(0.0);
+    let total_poin = if k.total_poin > 0.0 {
+        k.total_poin
+    } else {
+        k.poin.values().sum()
+    };
+    let nilai_borda_juara = k.nilai_borda.get(&k.pemenang).copied().unwrap_or_else(|| {
+        if total_poin > 1e-12 {
+            poin_juara / total_poin
+        } else {
+            0.0
+        }
+    });
+    let total_nilai_borda: f64 = k.nilai_borda.values().sum();
+    let nb_maks = k
+        .nilai_borda
+        .values()
+        .copied()
+        .fold(0.0_f64, f64::max)
+        .max(0.01);
+
     let dukung_satu = h
         .penilaian
         .iter()
         .filter(|p| p.ranking.first().map(|x| x == &k.pemenang).unwrap_or(false))
         .count();
 
-    // Hitung frekuensi poin Borda untuk menandai kandidat seri yang diputuskan tie-breaker CISO
-    let mut frek_poin: BTreeMap<u32, usize> = BTreeMap::new();
-    for p in k.poin.values() {
-        *frek_poin.entry(*p).or_insert(0) += 1;
-    }
-    let ada_seri = frek_poin.values().any(|&c| c > 1);
+    // Deteksi apakah ada Poin Borda identik (seri dalam toleransi 1e-6)
+    let mut urut_poin: Vec<f64> = k.poin.values().copied().collect();
+    urut_poin.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+    let ada_seri = urut_poin.windows(2).any(|w| (w[1] - w[0]).abs() <= 1e-6);
 
-    let kepala_dm = h
-        .penilaian
+    // Tabel 1 (Modul 7): Bobot Borda (Ranking 1 -> m, ..., Ranking m -> 1)
+    let baris_bobot_borda = bobot_borda_list
         .iter()
-        .map(|p| view! { <th scope="col" class="angka-tengah">{p.jabatan.clone()}</th> })
+        .enumerate()
+        .map(|(r_idx, &w)| {
+            view! {
+                <tr>
+                    <td class="kode mono">{format!("Ranking {}", r_idx + 1)}</td>
+                    <td class="angka-kanan total mono">{w}</td>
+                </tr>
+            }
+        })
         .collect_view();
 
-    let baris_borda = k
+    // Kepala kolom Ranking 1..m untuk Tabel 2 (Perhitungan Akhir GDSS Modul 7)
+    let kepala_rank_borda = bobot_borda_list
+        .iter()
+        .enumerate()
+        .map(|(r_idx, &w)| {
+            view! {
+                <th scope="col" class="angka-kanan mono" title=format!("Akumulasi Skor SAW (0..100) di Ranking {}, dikali Bobot Borda {}", r_idx + 1, w)>
+                    {format!("Rank {} (×{w})", r_idx + 1)}
+                </th>
+            }
+        })
+        .collect_view();
+
+    // Baris Tabel 2 (Perhitungan Akhir GDSS — Metode Borda Modul 7)
+    let baris_borda_modul7 = k
         .ranking
         .iter()
         .enumerate()
         .map(|(i, kode)| {
-            let poin = k.poin.get(kode).copied().unwrap_or(0);
-            let is_seri = frek_poin.get(&poin).copied().unwrap_or(0) > 1;
-            let lebar = format!(
-                "width: {:.1}%",
-                (poin as f64 / poin_maks_kandidat.max(1) as f64) * 100.0
-            );
-            let sel_dm = h
-                .penilaian
-                .iter()
-                .map(|p| {
-                    let pos = p
-                        .ranking
+            let poin = k.poin.get(kode).copied().unwrap_or(0.0);
+            let nb = k.nilai_borda.get(kode).copied().unwrap_or(0.0);
+            let is_seri = k
+                .poin
+                .values()
+                .filter(|&&p| (p - poin).abs() <= 1e-6)
+                .count()
+                > 1;
+            let lebar = format!("width: {:.1}%", ((nb / nb_maks) * 100.0).clamp(0.0, 100.0));
+            let baris_r = k
+                .matriks_ranking
+                .get(kode)
+                .cloned()
+                .unwrap_or_else(|| vec![0.0; m]);
+
+            let sel_ranking = (0..m)
+                .map(|r_idx| {
+                    let s_r = baris_r.get(r_idx).copied().unwrap_or(0.0);
+                    let kontributor: Vec<String> = h
+                        .penilaian
                         .iter()
-                        .position(|x| x == kode)
-                        .map(|x| x + 1)
-                        .unwrap_or(0);
-                    let p_dm = m.saturating_sub(pos);
+                        .filter_map(|p| {
+                            let pos = p.ranking.iter().position(|x| x == kode)?;
+                            if pos == r_idx {
+                                let v100 = p.skor.get(kode).copied().unwrap_or(0.0) * 100.0;
+                                Some(format!("{}: {}", p.jabatan, desimal(v100, 2)))
+                            } else {
+                                None
+                            }
+                        })
+                        .collect();
+                    let ket_tip = if kontributor.is_empty() {
+                        format!("Tidak ada DM di Ranking {}", r_idx + 1)
+                    } else {
+                        format!(
+                            "Ranking {} ({}) -> {} × Bobot {}",
+                            r_idx + 1,
+                            kontributor.join(" + "),
+                            desimal(s_r, 2),
+                            bobot_borda_list.get(r_idx).copied().unwrap_or(1)
+                        )
+                    };
+                    let tampilan = if s_r > 1e-9 {
+                        desimal(s_r, 2)
+                    } else {
+                        "0".to_string()
+                    };
                     view! {
-                        <td class="angka-tengah" title=format!("Peringkat #{pos} = +{p_dm} poin Borda")>
-                            <span class="chip-peringkat mono" class:chip-satu=pos == 1>
-                                {format!("#{pos} · +{p_dm}")}
-                            </span>
+                        <td
+                            class="angka-kanan mono"
+                            class:redup=s_r <= 1e-9
+                            title=ket_tip
+                        >
+                            {tampilan}
                         </td>
                     }
                 })
                 .collect_view();
+
             view! {
                 <tr class:juara=i == 0>
                     <td class="kode mono">{i + 1}</td>
@@ -1611,8 +1705,63 @@ fn Hasil(h: HasilData) -> impl IntoView {
                             </div>
                         </div>
                     </th>
+                    {sel_ranking}
+                    <td class="total angka-kanan mono">{desimal(poin, 2)}</td>
+                    <td class="total angka-kanan mono">{desimal(nb, 4)}</td>
+                </tr>
+            }
+        })
+        .collect_view();
+
+    // Tabel ringkas kontribusi tiap DM (jabatan -> peringkat & skor SAW 0..100 yang masuk ke matriks)
+    let kepala_dm = h
+        .penilaian
+        .iter()
+        .map(|p| view! { <th scope="col" class="angka-tengah">{p.jabatan.clone()}</th> })
+        .collect_view();
+
+    let baris_kontribusi_dm = k
+        .ranking
+        .iter()
+        .enumerate()
+        .map(|(i, kode)| {
+            let poin = k.poin.get(kode).copied().unwrap_or(0.0);
+            let nb = k.nilai_borda.get(kode).copied().unwrap_or(0.0);
+            let sel_dm = h
+                .penilaian
+                .iter()
+                .map(|p| {
+                    let pos = p
+                        .ranking
+                        .iter()
+                        .position(|x| x == kode)
+                        .map(|x| x + 1)
+                        .unwrap_or(0);
+                    let w_r = m.saturating_sub(pos) + 1;
+                    let v100 = p.skor.get(kode).copied().unwrap_or(0.0) * 100.0;
+                    view! {
+                        <td
+                            class="angka-tengah"
+                            title=format!(
+                                "Peringkat #{pos} (Bobot Borda ×{w_r}), Skor SAW = {} -> kontribusi Poin = {}",
+                                desimal(v100, 2),
+                                desimal(v100 * w_r as f64, 2)
+                            )
+                        >
+                            <span class="chip-peringkat mono" class:chip-satu=pos == 1>
+                                {format!("#{pos} · {}", desimal(v100, 2))}
+                            </span>
+                        </td>
+                    }
+                })
+                .collect_view();
+            view! {
+                <tr class:juara=i == 0>
+                    <td class="kode mono">{i + 1}</td>
+                    <th scope="row">{h.nama_alternatif(kode)}</th>
                     {sel_dm}
-                    <td class="total angka-kanan mono">{format!("{poin} poin")}</td>
+                    <td class="total angka-kanan mono">{desimal(poin, 2)}</td>
+                    <td class="total angka-kanan mono">{desimal(nb, 4)}</td>
                 </tr>
             }
         })
@@ -1829,14 +1978,14 @@ fn Hasil(h: HasilData) -> impl IntoView {
                         })
                         .collect_view();
                     let s = p.skor.get(kode).copied().unwrap_or(0.0);
-                    let poin_b = m.saturating_sub(i + 1);
+                    let bobot_b = m.saturating_sub(i);
                     view! {
                         <tr class:juara=i == 0>
                             <td class="kode mono">{i + 1}</td>
                             <th scope="row">{h.nama_alternatif(kode)}</th>
                             {sel_y}
-                            <td class="angka-kanan total mono">{desimal(s, 4)}</td>
-                            <td class="angka-kanan kode mono">{format!("+{poin_b}")}</td>
+                            <td class="angka-kanan total mono">{format!("{} ({})", desimal(s, 4), indeks_100_dua(s))}</td>
+                            <td class="angka-kanan kode mono">{format!("×{bobot_b}")}</td>
                         </tr>
                     }
                 })
@@ -1911,7 +2060,7 @@ fn Hasil(h: HasilData) -> impl IntoView {
                             </div>
                         </div>
                         <div>
-                            <h4>"D. Matriks Terbobot (wⱼ×rᵢⱼ), Skor SAW (Vᵢ) & Poin Borda"</h4>
+                            <h4>"D. Matriks Terbobot (wⱼ×rᵢⱼ), Skor SAW (Vᵢ) & Bobot Borda (Modul 7)"</h4>
                             <div class="tabel-wrap">
                                 <table>
                                     <thead>
@@ -1919,8 +2068,8 @@ fn Hasil(h: HasilData) -> impl IntoView {
                                             <th scope="col">"#"</th>
                                             <th scope="col">"Kandidat"</th>
                                             {kepala_k3}
-                                            <th scope="col" class="angka-kanan">"SAW (Vᵢ)"</th>
-                                            <th scope="col" class="angka-kanan">"Borda"</th>
+                                            <th scope="col" class="angka-kanan">"SAW (Vᵢ / 100)"</th>
+                                            <th scope="col" class="angka-kanan">"Bobot Borda"</th>
                                         </tr>
                                     </thead>
                                     <tbody>{baris_terbobot}</tbody>
@@ -1959,8 +2108,8 @@ fn Hasil(h: HasilData) -> impl IntoView {
 
             <aside class="kolom-metrik-kaca" aria-label="Metrik hasil konsensus">
                 <div class="kartu-metrik-kaca aksen">
-                    <p class="metrik-angka emas">{format!("{poin_juara}/{poin_maks_kandidat}")}</p>
-                    <p class="metrik-ket">"perolehan poin voting Borda pemenang"</p>
+                    <p class="metrik-angka emas">{desimal(nilai_borda_juara, 4)}</p>
+                    <p class="metrik-ket">{format!("Nilai Borda pemenang (Poin {} / {})", desimal(poin_juara, 2), desimal(total_poin, 2))}</p>
                 </div>
                 <div class="kartu-metrik-kaca">
                     <p class="metrik-angka">{format!("{dukung_satu}/{jml_dm_nilai}")}</p>
@@ -1973,26 +2122,77 @@ fn Hasil(h: HasilData) -> impl IntoView {
             </aside>
         </div>
 
-        <section class="panel" aria-labelledby="judul-rekap">
+        <section class="panel" aria-labelledby="judul-borda-modul7">
             <div class="kepala-panel">
-                <h2 id="judul-rekap">"Perolehan poin voting Borda"</h2>
+                <h2 id="judul-borda-modul7">"Perhitungan Akhir GDSS (Metode Borda · Modul 7)"</h2>
                 <span class="hitung mono">
-                    {format!("#1 = +{} poin · #{} = +0 poin", m.saturating_sub(1), m)}
+                    {format!("Bobot #1 = {} .. #{} = 1 · Poin = Σ(SAW × Wᵣ)", m, m)}
                 </span>
             </div>
-            <div class="tabel-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th scope="col">"#"</th>
-                            <th scope="col">"Kandidat"</th>
-                            {kepala_dm}
-                            <th scope="col" class="angka-kanan">"Total"</th>
-                        </tr>
-                    </thead>
-                    <tbody>{baris_borda}</tbody>
-                </table>
+            <p class="bantu">
+                "Sesuai Modul 7 GDSS, setiap sel Ranking berisi akumulasi Skor Preferensi SAW (skala 0–100) dari seluruh Decision Maker yang menempatkan alternatif tersebut pada posisi ranking terkait. Poin Borda adalah jumlah perkalian tiap kolom Ranking dengan Bobot Borda, lalu Nilai Borda = Poin Borda / Total Poin Borda."
+            </p>
+
+            <div class="grid-borda-modul7">
+                <div class="kotak-bobot-borda">
+                    <h3 class="sub-tabel-judul">"Tabel 1. Bobot Borda"</h3>
+                    <div class="tabel-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th scope="col">"Ranking"</th>
+                                    <th scope="col" class="angka-kanan">"Bobot (Wᵣ)"</th>
+                                </tr>
+                            </thead>
+                            <tbody>{baris_bobot_borda}</tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="kotak-matriks-borda">
+                    <h3 class="sub-tabel-judul">"Tabel 2. Perhitungan Akhir Group Decision Support System (GDSS)"</h3>
+                    <div class="tabel-wrap">
+                        <table class="tabel-borda-padat">
+                            <thead>
+                                <tr>
+                                    <th scope="col">"#"</th>
+                                    <th scope="col">"Alternatif"</th>
+                                    {kepala_rank_borda}
+                                    <th scope="col" class="angka-kanan">"Poin Borda"</th>
+                                    <th scope="col" class="angka-kanan">"Nilai Borda"</th>
+                                </tr>
+                            </thead>
+                            <tbody>{baris_borda_modul7}</tbody>
+                            <tfoot>
+                                <tr class="baris-total">
+                                    <td class="kode mono">"Σ"</td>
+                                    <th scope="row" colspan=m + 1>"Total"</th>
+                                    <td class="total angka-kanan mono">{desimal(total_poin, 2)}</td>
+                                    <td class="total angka-kanan mono">{desimal(total_nilai_borda, 4)}</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
             </div>
+
+            <details class="rincian-bawah" open>
+                <summary>"Rincian kontribusi Peringkat & Skor SAW (0–100) dari tiap Decision Maker"</summary>
+                <div class="tabel-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">"#"</th>
+                                <th scope="col">"Alternatif"</th>
+                                {kepala_dm}
+                                <th scope="col" class="angka-kanan">"Poin Borda"</th>
+                                <th scope="col" class="angka-kanan">"Nilai Borda"</th>
+                            </tr>
+                        </thead>
+                        <tbody>{baris_kontribusi_dm}</tbody>
+                    </table>
+                </div>
+            </details>
         </section>
 
         <section aria-labelledby="judul-sudut-pandang">
@@ -2009,7 +2209,7 @@ fn Hasil(h: HasilData) -> impl IntoView {
                 <DiagramAlurAuditE2e
                     pemenang=nama_pemenang
                     poin_juara=poin_juara
-                    poin_maks=poin_maks_kandidat
+                    nilai_borda_juara=nilai_borda_juara
                     ada_seri=ada_seri
                 />
             </div>

@@ -11,7 +11,7 @@
 
 Dibangun dengan **Rust (`Leptos 0.8` Full-Stack: `Axum` SSR + WebAssembly Hydrate)** dan **Dual-Engine Database (`Firebase Auth + Cloud Firestore` yang tersinkronisasi otomatis dua arah dengan `Firestore Mirror Lokal Terpadu`)** untuk **Proyek Akhir / Penilaian UAS Mata Kuliah Praktikum Sistem Informasi** (Dosen Pengampu: Ibu Ashri Shabrina Afrah, M.T.).
 
-> **Sekali Run Langsung Jalan & Siap Demo (Zero Manual Setup):** Seluruh data akun *decision maker*, kriteria, rubrik skala 1–5, kandidat SIEM, matriks simulasi global, diagram **Microsoft Visio E2E (`.vsdx`)**, workbook **Excel (`.xlsx` 588 rumus)**, serta **Slide Presentasi (`.pptx` & `.pdf`)** telah disatukan penuh di repositori dan paket rilis. Setiap anggota kelompok yang menjalankan proyek langsung memperoleh data dan tampilan global yang **100% identik** tanpa konfigurasi manual.
+> **Sekali Run Langsung Jalan & Siap Demo (Zero Manual Setup):** Seluruh data akun *decision maker*, kriteria, rubrik skala 1–5, kandidat SIEM, matriks simulasi global, **Laporan Lengkap (`.pdf` & `.docx`)**, diagram **Microsoft Visio E2E (`.vsdx`)**, workbook **Excel (`.xlsx` 597 rumus — Metode Borda Modul 7 GDSS)**, serta **Slide Presentasi (`.pptx` & `.pdf`)** telah disatukan penuh di repositori dan paket rilis. Setiap anggota kelompok yang menjalankan proyek langsung memperoleh data dan tampilan global yang **100% identik** tanpa konfigurasi manual.
 
 ---
 
@@ -21,8 +21,9 @@ Dibangun dengan **Rust (`Leptos 0.8` Full-Stack: `Axum` SSR + WebAssembly Hydrat
 |---|---|---|
 | **Paket Rilis Windows 10/11 (`x86_64`)** | [**Download `gdss-siem-windows-x86_64.zip`**](https://github.com/farrelfaiziaulhaq/gdss-siem/releases/latest/download/gdss-siem-windows-x86_64.zip) | **Tanpa install Rust!** Extract All -> klik dua kali **`start.bat`** -> database & web langsung buka di `http://127.0.0.1:3000`. |
 | **Paket Rilis Linux (`x86_64`)** | [**Download `gdss-siem-linux-x86_64.tar.gz`**](https://github.com/farrelfaiziaulhaq/gdss-siem/releases/latest/download/gdss-siem-linux-x86_64.tar.gz) | `tar -xzf gdss-siem-linux-x86_64.tar.gz && cd gdss-siem-*-linux-x86_64 && ./start.sh` |
+| **Laporan Lengkap Proyek Akhir (`.pdf` & `.docx`)** | **[`docs/Laporan-Lengkap-GDSS-SIEM.pdf`](docs/Laporan-Lengkap-GDSS-SIEM.pdf)** <br/>📝 [`docs/Laporan-Lengkap-GDSS-SIEM.docx`](docs/Laporan-Lengkap-GDSS-SIEM.docx) | **Laporan akademik lengkap Bab 1–8** (Latar Belakang, Kriteria, Bobot ROC, Alternatif, Metode & Revisi Borda Modul 7, Database/ERD, Halaman Home, Progress & Screenshot E2E asli). |
 | **Diagram Microsoft Visio Audit E2E (`.vsdx`)** | **[`docs/Analisa-dan-Audit-E2E-GDSS-SIEM.vsdx`](docs/Analisa-dan-Audit-E2E-GDSS-SIEM.vsdx)** <br/>📘 [`docs/AUDIT-DAN-ANALISA-E2E.md`](docs/AUDIT-DAN-ANALISA-E2E.md) | **4 Halaman Visio OpenXML** (*Swimlane E2E*, *DFD Level 0 & 1*, *ERD Cloud Firestore*, & *Peta Audit Matematis/RBAC*) + pratinjau vektor `.svg`. |
-| **Workbook Audit Rumus Excel (`.xlsx`)** | **[`docs/Perhitungan-GDSS-SIEM.xlsx`](docs/Perhitungan-GDSS-SIEM.xlsx)** | **7 Sheet interaktif dengan 588 rumus dinamis** (ROC, normalisasi & matriks terbobot SAW 3 DM, voting Borda + *tie-breaker* CISO, & grafik). |
+| **Workbook Audit Rumus Excel (`.xlsx`)** | **[`docs/Perhitungan-GDSS-SIEM.xlsx`](docs/Perhitungan-GDSS-SIEM.xlsx)** | **7 Sheet interaktif dengan 597 rumus dinamis** (ROC, normalisasi & matriks terbobot SAW 3 DM, **Metode Borda Modul 7 GDSS: Bobot 5..1, Poin & Nilai Borda**, & grafik). |
 | **Slide Presentasi Siap Sidang** | **[`docs/Presentasi-GDSS-SIEM-AI.pptx`](docs/Presentasi-GDSS-SIEM-AI.pptx)** <br/>📄 [`docs/Presentasi-GDSS-SIEM-AI.pdf`](docs/Presentasi-GDSS-SIEM-AI.pdf) | 14 slide presentasi lengkap beserta alur penjelasan masalah, metode, arsitektur, dan skenario demo. |
 | **Rancangan Akademik & Panduan Q&A Dosen** | **[`docs/RANCANGAN.md`](docs/RANCANGAN.md)** <br/>🎤 [`docs/LAPORAN-DAN-TANYA-JAWAB.md`](docs/LAPORAN-DAN-TANYA-JAWAB.md) | Laporan lengkap Bab 1–7 (referensi BSSN, PDNS 2, jurnal ber-DOI) + daftar tanya-jawab sidang & lokasi bukti kode. |
 | **Database Master Terpadu** | **[`data/gdss_seed.json`](data/gdss_seed.json)** | Sumber data tunggal (*single source of truth*) yang juga tertanam langsung di dalam binary aplikasi (`include_str!`). |
@@ -57,7 +58,7 @@ Rekomendasi tercepat untuk seluruh anggota kelompok saat latihan maupun saat pen
 Peluncur `.bat` siap klik lainnya yang sudah tersedia di dalam folder:
 - **`start.bat`** : menjalankan aplikasi siap demo (data sesi tersimpan otomatis di `data/runtime_firestore_mirror.json`).
 - **`demo-siap-voting.bat`** : memuat 3/3 penilaian *decision maker* sehingga Anda cukup klik **Masuk Cepat CISO** lalu tekan **Proses voting Borda**.
-- **`demo-hasil-konsensus.bat`** : memuat sesi lengkap hingga konsensus selesai (**Wazuh terpilih 10 poin**) agar halaman `/hasil` & matriks audit 4 desimal langsung siap ditunjukkan.
+- **`demo-hasil-konsensus.bat`** : memuat sesi lengkap hingga konsensus selesai (**Wazuh terpilih: Nilai Borda 0,3269 / Poin 1195,07**) agar halaman `/hasil` & matriks audit 4 desimal langsung siap ditunjukkan.
 - **`reset-data.bat`** : mereset sesi ke `0/3 menilai` untuk mendemonstrasikan pengisian dari nol.
 - **`start-offline.bat`** : peluncur instan `< 1 detik` memakai *Firestore Mirror Lokal Terpadu* tanpa menyalakan emulator Java.
 - **`cek-audit-perhitungan.bat`** : mencetak laporan audit matematis lengkap (ROC + SAW 3 DM + Borda + *Tie-Break*) di jendela terminal.
@@ -140,17 +141,17 @@ Berkas master **[`docs/Analisa-dan-Audit-E2E-GDSS-SIEM.vsdx`](docs/Analisa-dan-A
 
 ## 5. Demo Visual Antarmuka Aplikasi (End-to-End)
 
-| 1. Halaman Masuk & Panel Demo 1-Klik (`/login`) | 2. Beranda Mode Gelap Obsidian (`/`) |
+| 1. Halaman Masuk & Panel Demo 1-Klik (`/login`) | 2. Beranda Siap Voting CISO (`/`) |
 |---|---|
-| ![Halaman Login](docs/e2e-live/01_login.png) | ![Beranda Gelap](docs/e2e-live/02_beranda_awal_dark.png) |
+| ![Halaman Login](docs/e2e-live/01_login.png) | ![Beranda Siap Voting](docs/e2e-live/02_beranda_siap_voting_ciso.png) |
 
-| 3. Beranda Mode Terang Sky-Glass (`/`) | 4. Lembar Penilaian Stepper 5×5 & ROC (`/penilaian`) |
+| 3. Beranda Konsensus Mode Gelap (`/`) | 4. Beranda Konsensus Mode Terang (`/`) |
 |---|---|
-| ![Beranda Terang](docs/e2e-live/03_beranda_awal_light.png) | ![Penilaian Individual](docs/e2e-live/04_penilaian_interaktif.png) |
+| ![Beranda Gelap](docs/e2e-live/04_beranda_konsensus_dark.png) | ![Beranda Terang](docs/e2e-live/05_beranda_konsensus_light.png) |
 
-| 5. Gerbang RBAC: SOC Menunggu vs CISO Siap Voting | 6. Hasil Konsensus & Audit Matematis Lengkap (`/hasil`) |
+| 5. Hasil Konsensus Metode Borda Modul 7 (`/hasil`) | 6. Audit Matematis Lengkap 4 Desimal (`/hasil`) |
 |---|---|
-| ![CISO Siap Voting](docs/e2e-live/07_ciso_siap_voting.png) | ![Hasil Konsensus](docs/e2e-live/09_hasil_ringkasan.png) |
+| ![Tabel Borda Modul 7](docs/e2e-live/07_tabel_borda_modul7_detail.png) | ![Audit Matematis](docs/e2e-live/09_hasil_audit_matematis_4desimal.png) |
 
 ---
 
@@ -164,15 +165,18 @@ Berkas master **[`docs/Analisa-dan-Audit-E2E-GDSS-SIEM.vsdx`](docs/Analisa-dan-A
 | **4** | **Penilaian individual, lalu konsensus Metode Voting dari akun jabatan tertinggi** | **Terpenuhi** | Penilaian individual **ROC + SAW** (`kirim_penilaian`), konsensus **Voting Borda** (`proses_konsensus`) yang divalidasi di server khusus `user.level == tertinggi.level`. |
 | **5** | **Semua decision maker dapat melihat hasil konsensus** | **Terpenuhi** | Rute `/` dan `/hasil` beserta 4 tabel pembuktian matematis 4 desimal terbuka bagi ketiga akun DM begitu konsensus ditetapkan. |
 
-### Ringkasan Hasil Simulasi Global (100% Identik Kode Rust, Web `/hasil` & 588 Rumus Excel)
+### Ringkasan Hasil Simulasi Global (Metode Borda Modul 7 GDSS — 100% Identik Rust, Web `/hasil` & 597 Rumus Excel)
 
-| Alternatif | CISO (SAW · Borda) | SOC Analyst (SAW · Borda) | Network Admin (SAW · Borda) | Total Poin Borda | Peringkat Akhir |
-|---|:---:|:---:|:---:|:---:|:---:|
-| **Wazuh (`A1`)** | `0,9687` (`#1` · `+4`) | `0,9487` (`#1` · `+4`) | `0,7880` (`#3` · `+2`) | **10 poin** | **1 (Terpilih)** |
-| **Splunk Enterprise Security (`A2`)** | `0,7567` (`#2` · `+3`) | `0,9108` (`#2` · `+3`) | `0,7827` (`#4` · `+1`) | **7 poin** | **2** *(unggul tie-break CISO)* |
-| **Zabbix (`A4`)** | `0,7267` (`#3` · `+2`) | `0,6575` (`#4` · `+1`) | `0,8080` (`#1` · `+4`) | **7 poin** | **3** |
-| **Elastic Security / ELK (`A3`)** | `0,6690` (`#4` · `+1`) | `0,8103` (`#3` · `+2`) | `0,7900` (`#2` · `+3`) | **6 poin** | **4** |
-| **PRTG Network Monitor (`A5`)** | `0,5476` (`#5` · `+0`) | `0,6520` (`#5` · `+0`) | `0,7100` (`#5` · `+0`) | **0 poin** | **5** |
+Bobot Borda (Tabel 1 Modul 7, $m = 5$): **Rank #1 = 5, Rank #2 = 4, Rank #3 = 3, Rank #4 = 2, Rank #5 = 1**. Setiap sel Ranking menampung akumulasi Skor Preferensi SAW (skala 0–100) dari seluruh DM pada posisi ranking tersebut.
+
+| # | Alternatif | Rank 1 (`×5`) | Rank 2 (`×4`) | Rank 3 (`×3`) | Rank 4 (`×2`) | Rank 5 (`×1`) | Poin Borda | Nilai Borda |
+|:---:|---|---:|---:|---:|---:|---:|---:|---:|
+| **1** | **Wazuh (`A1`)** | `191,73` | `0` | `78,80` | `0` | `0` | **1195,07** | **0,3269** *(Terpilih)* |
+| **2** | **Splunk Enterprise Security (`A2`)** | `0` | `166,75` | `0` | `78,27` | `0` | **823,53** | **0,2253** |
+| **3** | **Zabbix (`A4`)** | `80,80` | `0` | `72,67` | `65,75` | `0` | **753,50** | **0,2061** |
+| **4** | **Elastic Security / ELK (`A3`)** | `0` | `79,00` | `81,03` | `66,90` | `0` | **692,90** | **0,1895** |
+| **5** | **PRTG Network Monitor (`A5`)** | `0` | `0` | `0` | `0` | `190,96` | **190,96** | **0,0522** |
+| **Σ** | **Total** | — | — | — | — | — | **3655,96** | **1,0000** |
 
 ---
 
@@ -182,7 +186,7 @@ Berkas master **[`docs/Analisa-dan-Audit-E2E-GDSS-SIEM.vsdx`](docs/Analisa-dan-A
 gdss-siem/
 ├── run.bat / run.ps1                 # Runner 1-klik Windows (auto-sync Firebase / Mirror Lokal)
 ├── demo-siap-voting.bat              # Peluncur 1-klik skenario 3/3 DM selesai (siap voting CISO)
-├── demo-hasil-konsensus.bat          # Peluncur 1-klik skenario konsensus selesai (Wazuh 10 poin)
+├── demo-hasil-konsensus.bat          # Peluncur 1-klik skenario konsensus selesai (Wazuh 0,3269)
 ├── reset-data.bat                    # Peluncur 1-klik reset 0/3 DM (mulai dari nol)
 ├── start-offline.bat                 # Peluncur instan <1 detik tanpa emulator Java
 ├── cek-audit-perhitungan.bat         # Peluncur verifikasi tabel audit matematis di terminal
@@ -193,20 +197,23 @@ gdss-siem/
 │   ├── main.rs                       # Server HTTP Axum + CLI flags (--contoh, --konsensus, --eval)
 │   ├── lib.rs                        # Entry point hidrasi WASM di browser
 │   ├── model.rs                      # Tipe data bersama SSR & WASM
-│   ├── gdss.rs                       # Mesin murni ROC, SAW (matriks X, R, W×R), Borda + 4 unit test
+│   ├── gdss.rs                       # Mesin murni ROC, SAW, Borda Modul 7 + 5 unit test
 │   ├── firebase.rs                   # Dual-Engine: Firebase Auth/Firestore + Mirror Lokal Terpadu
 │   ├── api.rs                        # Server Functions Leptos, validasi RBAC & prasetel skenario
 │   └── app.rs                        # Antarmuka Web + Diagram Visual E2E + Tabel Audit 4 Desimal
 ├── style/main.css                    # Desain Dark Obsidian Spotlight & Sky-Glass (WCAG AA, >=44px)
 ├── scripts/
 │   ├── generate_visio.py             # Generator berkas Microsoft Visio (.vsdx) 4 halaman + SVG
-│   ├── generate_excel.py             # Generator workbook Excel 7 sheet (588 rumus dinamis)
+│   ├── generate_excel.py             # Generator workbook Excel 7 sheet (597 rumus Modul 7)
+│   ├── generate_laporan.py           # Generator Laporan Lengkap PDF & DOCX (anti-slop)
+│   ├── e2e_capture_modul7.py         # Uji E2E Playwright & tangkapan layar asli Modul 7
 │   ├── seed_emulator.py              # Utilitas CLI seed Firebase Emulator dari data/gdss_seed.json
 │   └── package_release.ps1 / .sh     # Pengemas rilis mandiri Windows (.zip) & Linux (.tar.gz)
 └── docs/
+    ├── Laporan-Lengkap-GDSS-SIEM.pdf / .docx # Laporan akademik lengkap Bab 1–8 + screenshot E2E
     ├── Analisa-dan-Audit-E2E-GDSS-SIEM.vsdx  # Berkas Microsoft Visio 4 halaman E2E
     ├── AUDIT-DAN-ANALISA-E2E.md              # Laporan audit total & analisa sistem E2E
-    ├── Perhitungan-GDSS-SIEM.xlsx            # Workbook Excel 588 rumus dinamis
+    ├── Perhitungan-GDSS-SIEM.xlsx            # Workbook Excel 597 rumus dinamis (Modul 7)
     ├── Presentasi-GDSS-SIEM-AI.pptx / .pdf   # Slide presentasi siap sidang
     ├── RANCANGAN.md                          # Dokumen akademik Bab 1–7
     ├── LAPORAN-DAN-TANYA-JAWAB.md            # Peta bukti kode & panduan tanya-jawab dosen

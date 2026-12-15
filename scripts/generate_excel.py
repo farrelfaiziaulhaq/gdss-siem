@@ -675,11 +675,11 @@ def build_dm_sheet(wb, cfg: dict):
         ws.row_dimensions[r].height = 22
 
     # ---------------- Bagian D: Matriks Terbobot (w_j * r_ij), Skor SAW & Peringkat (rows 35..42)
-    section_bar(ws, 35, "D. Matriks Terbobot (w_j * r_ij), Skor Akhir SAW (V_i), Peringkat & Konversi Poin Borda", 11)
+    section_bar(ws, 35, "D. Matriks Terbobot (w_j * r_ij), Skor Akhir SAW (V_i), Peringkat & Bobot Borda (Modul 7)", 11)
     header_row(ws, 36, [
         "Kode", "Nama Alternatif",
         "w1 * r1", "w2 * r2", "w3 * r3", "w4 * r4", "w5 * r5",
-        "Skor SAW\n(V_i)", "Indeks\n(0-100)", "Peringkat\nIndividual", "Poin Borda\n(m - r)"
+        "Skor SAW\n(V_i)", "Skor SAW\n(0-100)", "Peringkat\nIndividual", "Bobot Borda\n(m - r + 1)"
     ])
 
     for i in range(5):
@@ -715,13 +715,13 @@ def build_dm_sheet(wb, cfg: dict):
         c_saw.border = BORDER_CELL
         c_saw.number_format = "0.0000"
 
-        # I: Indeks 0-100 (sesuai tampilan ringkas web)
-        c_idx = ws.cell(r, 9, f"=ROUND(H{r}*100,0)")
-        c_idx.font = F_BODY
+        # I: Skor SAW skala 0-100 (dipakai langsung oleh Borda Modul 7)
+        c_idx = ws.cell(r, 9, f"=H{r}*100")
+        c_idx.font = F_BODY_BOLD
         c_idx.fill = fill
-        c_idx.alignment = AL_CENTER
+        c_idx.alignment = AL_RIGHT
         c_idx.border = BORDER_CELL
-        c_idx.number_format = "0"
+        c_idx.number_format = "0.00"
 
         # J: Peringkat individual (anti-seri deterministik mengikuti urutan kode A1..A5)
         c_rank = ws.cell(r, 10, f"=RANK(H{r},$H$37:$H$41,0)+COUNTIF($H$37:H{r},H{r})-1")
@@ -731,13 +731,13 @@ def build_dm_sheet(wb, cfg: dict):
         c_rank.border = BORDER_CELL
         c_rank.number_format = '"#"0'
 
-        # K: Poin Borda dari DM ini (m - peringkat)
-        c_borda = ws.cell(r, 11, f"=COUNTA($A$37:$A$41)-J{r}")
+        # K: Bobot Borda Modul 7 (m - peringkat + 1 -> #1=5, #2=4, #3=3, #4=2, #5=1)
+        c_borda = ws.cell(r, 11, f"=COUNTA($A$37:$A$41)-J{r}+1")
         c_borda.font = F_BODY_BOLD
         c_borda.fill = FILL_TOTAL
         c_borda.alignment = AL_CENTER
         c_borda.border = BORDER_CELL
-        c_borda.number_format = '0" poin"'
+        c_borda.number_format = '"x"0'
 
         ws.row_dimensions[r].height = 24
 
@@ -757,7 +757,7 @@ def build_dm_sheet(wb, cfg: dict):
     ws["K42"] = "=SUM(K37:K41)"
     ws["K42"].font = F_BODY_BOLD
     ws["K42"].alignment = AL_CENTER
-    ws["K42"].number_format = '0" poin"'
+    ws["K42"].number_format = "0"
     for col in range(1, 12):
         ws.cell(42, col).fill = FILL_WIN if col in (8, 9) else FILL_TOTAL
         ws.cell(42, col).border = BORDER_TOTAL
@@ -765,7 +765,7 @@ def build_dm_sheet(wb, cfg: dict):
 
     note_box(
         ws, 44,
-        "Cara verifikasi: Skor SAW V_i pada kolom H adalah jumlah kontribusi terbobot C37:G37 (setara SUMPRODUCT bobot ROC dan baris normalisasi R_ij). Peringkat #1 mendapat 4 poin Borda, #2 = 3, #3 = 2, #4 = 1, dan #5 = 0 (total selalu 10 poin per DM).",
+        "Cara verifikasi (Modul 7 GDSS): Skor SAW V_i pada kolom H dikalikan 100 di kolom I menjadi Skor Preferensi (0-100). Peringkat #1 mendapat Bobot Borda 5, #2 = 4, #3 = 3, #4 = 2, dan #5 = 1 (total bobot 15 per DM), lalu Skor Preferensi diakumulasikan ke tabel Borda di sheet 06_Konsensus_Borda.",
         11,
         height=36,
     )
@@ -774,51 +774,104 @@ def build_dm_sheet(wb, cfg: dict):
     ws.freeze_panes = "C4"
 
 
-# --------------------------------------------------------------------------- Sheet 6: Konsensus Borda & Grafik
+# --------------------------------------------------------------------------- Sheet 6: Konsensus Borda (Modul 7 GDSS) & Grafik
 def build_konsensus_sheet(wb):
     ws = wb.create_sheet("06_Konsensus_Borda")
     setup_sheet(
         ws,
-        "KONSENSUS KELOMPOK: METODE VOTING BORDA & PEMECAH SERI JABATAN TERTINGGI",
-        "Menggabungkan peringkat individual ketiga Decision Maker. Jika total poin Borda seri, urutan diputuskan berdasarkan peringkat CISO (Level 3).",
+        "KONSENSUS KELOMPOK: METODE BORDA MODUL 7 GDSS (AKUMULASI SKOR SAW TERBOBOT)",
+        "Sesuai Modul 7 Praktikum Sistem Informasi (GDSS): Bobot Borda Ranking 1..5 = (5, 4, 3, 2, 1), Poin Borda = SUM(Skor_SAW * Bobot), Nilai Borda = Poin / Total Poin.",
         max_col=12,
         tab_color="047857",
     )
 
     note_box(
         ws, 4,
-        "Aturan Borda Count (m = 5 kandidat): Peringkat #1 memperoleh 4 poin, #2 = 3 poin, #3 = 2 poin, #4 = 1 poin, #5 = 0 poin. Nilai maksimum per kandidat = 3 DM * 4 = 12 poin. Rumus Kunci Tie-Break = Total_Poin + (5 - Rank_CISO) / 100.",
+        "Aturan Borda Modul 7 GDSS (m = 5 alternatif): Tabel 1 menetapkan Bobot Borda W_r = m - r + 1 (#1=5, #2=4, #3=3, #4=2, #5=1). Pada Tabel 2, setiap sel (Alternatif, Ranking r) menampung jumlah Skor Preferensi SAW (0-100) dari seluruh DM yang menempatkan alternatif tsb di Ranking r. Poin Borda = SUMPRODUCT(Ranking 1..5, Bobot Borda), lalu Nilai Borda = Poin Borda / Total Poin (jumlah = 1,0000).",
         12,
-        height=36,
+        height=42,
     )
 
-    # ---------------- Tabel 1: Rekapitulasi Voting Borda (rows 6..13)
-    section_bar(ws, 6, "1. Matriks Rekapitulasi Peringkat Individual & Perhitungan Poin Voting Borda", 12)
+    # ---------------- Tabel 1: Bobot Borda (Modul 7) (rows 6..8)
+    section_bar(ws, 6, "1. Tabel 1. Bobot Borda (Modul 7 GDSS - W_r = m - r + 1)", 12)
     header_row(ws, 7, [
-        "Kode", "Nama Alternatif",
-        "Rank\nCISO (L3)", "Poin\nCISO",
-        "Rank\nSOC (L2)", "Poin\nSOC",
-        "Rank\nNetAdmin (L1)", "Poin\nNetAdmin",
-        "Total Poin\nBorda", "Status\nSeri", "Skor Kunci\n(Tie-Break)", "Peringkat\nAkhir"
+        "Parameter", "Keterangan",
+        "Ranking 1", "Ranking 2", "Ranking 3", "Ranking 4", "Ranking 5",
+        "Total Bobot", "Rumus Bobot Borda", "", "", ""
+    ])
+    ws.merge_cells("I7:L7")
+    for col in range(9, 13):
+        ws.cell(7, col).fill = FILL_SLATE
+        ws.cell(7, col).border = BORDER_HDR
+
+    ws.cell(8, 1, "W_r").alignment = AL_CENTER
+    ws.cell(8, 1).font = F_BODY_BOLD
+    ws.cell(8, 2, "Bobot Pengali Ranking").alignment = AL_LEFT
+    ws.cell(8, 2).font = F_BODY_BOLD
+    for r_i in range(5):
+        col = 3 + r_i  # C..G
+        c = ws.cell(8, col, f"=COUNTA($A$12:$A$16)-{r_i}")
+        c.font = F_WIN
+        c.fill = FILL_WIN
+        c.alignment = AL_CENTER
+        c.border = BORDER_CELL
+        c.number_format = "0"
+    ws.cell(8, 8, "=SUM(C8:G8)").number_format = "0"
+    ws.cell(8, 8).font = F_BODY_BOLD
+    ws.cell(8, 8).alignment = AL_CENTER
+    ws.cell(8, 9, "Ranking 1 = 5, Ranking 2 = 4, Ranking 3 = 3, Ranking 4 = 2, Ranking 5 = 1")
+    ws.merge_cells("I8:L8")
+    for col in range(1, 13):
+        c = ws.cell(8, col)
+        c.border = BORDER_CELL
+        if col in (1, 2, 8):
+            c.fill = FILL_TOTAL
+        elif col >= 9:
+            c.fill = FILL_NOTE
+            c.font = F_MUTED
+            c.alignment = AL_LEFT
+    ws.row_dimensions[8].height = 24
+
+    # ---------------- Tabel 2: Perhitungan Akhir GDSS (Metode Borda Modul 7) (rows 10..17)
+    section_bar(ws, 10, "2. Tabel 2. Perhitungan Akhir Group Decision Support System (GDSS - Metode Borda Modul 7)", 12)
+    header_row(ws, 11, [
+        "Kode", "Alternatif",
+        "Ranking 1\n(x5)", "Ranking 2\n(x4)", "Ranking 3\n(x3)", "Ranking 4\n(x2)", "Ranking 5\n(x1)",
+        "Poin Borda\nSUM(S*W)", "Nilai Borda\n(Poin/Total)", "Status\nSeri", "Skor Kunci\n(Tie-Break)", "Peringkat\nAkhir"
     ])
 
     for i in range(5):
-        r = 8 + i  # rows 8..12
+        r = 12 + i  # rows 12..16
         dm_r = 37 + i  # rows 37..41 di tiap sheet DM
         fill = FILL_ZEBRA if i % 2 else FILL_WHITE
 
         ws.cell(r, 1, f"='02_Data_Master'!A{20+i}")
         ws.cell(r, 2, f"='02_Data_Master'!B{20+i}")
-        ws.cell(r, 3, f"='03_DM1_CISO'!J{dm_r}")
-        ws.cell(r, 4, f"='03_DM1_CISO'!K{dm_r}")
-        ws.cell(r, 5, f"='04_DM2_SOC_Analyst'!J{dm_r}")
-        ws.cell(r, 6, f"='04_DM2_SOC_Analyst'!K{dm_r}")
-        ws.cell(r, 7, f"='05_DM3_Network_Admin'!J{dm_r}")
-        ws.cell(r, 8, f"='05_DM3_Network_Admin'!K{dm_r}")
-        ws.cell(r, 9, f"=D{r}+F{r}+H{r}")
-        ws.cell(r, 10, f'=IF(COUNTIF($I$8:$I$12,I{r})>1,"SERI (CISO)","Tunggal")')
-        ws.cell(r, 11, f"=I{r}+(COUNTA($A$8:$A$12)-C{r})/100")
-        ws.cell(r, 12, f"=RANK(K{r},$K$8:$K$12,0)")
+
+        for rank_pos in range(1, 6):
+            col = 2 + rank_pos  # C..G
+            formula_cell = (
+                f"=IF('03_DM1_CISO'!$J{dm_r}={rank_pos},'03_DM1_CISO'!$I{dm_r},0)"
+                f"+IF('04_DM2_SOC_Analyst'!$J{dm_r}={rank_pos},'04_DM2_SOC_Analyst'!$I{dm_r},0)"
+                f"+IF('05_DM3_Network_Admin'!$J{dm_r}={rank_pos},'05_DM3_Network_Admin'!$I{dm_r},0)"
+            )
+            c = ws.cell(r, col, formula_cell)
+            c.font = F_LINK
+            c.fill = fill
+            c.alignment = AL_RIGHT
+            c.border = BORDER_CELL
+            c.number_format = "0.00"
+
+        # H: Poin Borda = SUMPRODUCT(C..G, $C$8:$G$8)
+        ws.cell(r, 8, f"=SUMPRODUCT(C{r}:G{r},$C$8:$G$8)")
+        # I: Nilai Borda = H / $H$17
+        ws.cell(r, 9, f"=IF($H$17=0,0,H{r}/$H$17)")
+        # J: Deteksi seri (toleransi 0.0001)
+        ws.cell(r, 10, f'=IF(COUNTIF($H$12:$H$16,H{r})>1,"SERI (CISO)","Tunggal")')
+        # K: Skor kunci tie-break (mikro bobot dari ranking CISO jika identik)
+        ws.cell(r, 11, f"=H{r}+(COUNTA($A$12:$A$16)-'03_DM1_CISO'!J{dm_r})/100000")
+        # L: Peringkat akhir
+        ws.cell(r, 12, f"=RANK(K{r},$K$12:$K$16,0)")
 
         for col in range(1, 13):
             c = ws.cell(r, col)
@@ -827,16 +880,16 @@ def build_konsensus_sheet(wb):
                 c.font = F_LINK_BOLD if col == 1 else F_LINK
                 c.fill = fill
                 c.alignment = AL_CENTER if col == 1 else AL_LEFT
-            elif col in (3, 4, 5, 6, 7, 8):
-                c.font = F_LINK
-                c.fill = fill
-                c.alignment = AL_CENTER
-                c.number_format = '"#"0' if col in (3, 5, 7) else "0"
+            elif col == 8:
+                c.font = F_BODY_BOLD
+                c.fill = FILL_TOTAL
+                c.alignment = AL_RIGHT
+                c.number_format = "0.00"
             elif col == 9:
                 c.font = F_BODY_BOLD
                 c.fill = FILL_TOTAL
-                c.alignment = AL_CENTER
-                c.number_format = "0"
+                c.alignment = AL_RIGHT
+                c.number_format = "0.0000"
             elif col == 10:
                 c.font = F_WARN
                 c.fill = fill
@@ -845,7 +898,7 @@ def build_konsensus_sheet(wb):
                 c.font = F_MUTED
                 c.fill = fill
                 c.alignment = AL_RIGHT
-                c.number_format = "0.00"
+                c.number_format = "0.0000"
             elif col == 12:
                 c.font = F_WIN
                 c.fill = FILL_WIN
@@ -853,57 +906,62 @@ def build_konsensus_sheet(wb):
                 c.number_format = '"#"0'
         ws.row_dimensions[r].height = 24
 
-    # Baris total cek integritas suara (row 13)
-    ws.merge_cells("A13:C13")
-    ws["A13"] = "Cek Total Poin Borda (3 DM x 10 poin = 30 poin)"
-    ws["A13"].font = F_BODY_BOLD
-    ws["A13"].alignment = AL_RIGHT
-    ws["D13"] = "=SUM(D8:D12)"
-    ws["F13"] = "=SUM(F8:F12)"
-    ws["H13"] = "=SUM(H8:H12)"
-    ws["I13"] = "=SUM(I8:I12)"
-    ws.merge_cells("J13:L13")
-    ws["J13"] = '=IF(I13=30,"VALID: Total 30 poin sesuai","PERIKSA INPUT")'
+    # Baris Total (row 17)
+    ws.merge_cells("A17:B17")
+    ws["A17"] = "Total (Penyebut Nilai Borda & Cek Σ Nilai = 1,0000)"
+    ws["A17"].font = F_BODY_BOLD
+    ws["A17"].alignment = AL_RIGHT
+    for col in range(3, 8):
+        cl = get_column_letter(col)
+        ws.cell(17, col, f"=SUM({cl}12:{cl}16)").number_format = "0.00"
+        ws.cell(17, col).font = F_BODY_BOLD
+        ws.cell(17, col).alignment = AL_RIGHT
+    ws["H17"] = "=SUM(H12:H16)"
+    ws["H17"].font = F_BODY_BOLD
+    ws["H17"].alignment = AL_RIGHT
+    ws["H17"].number_format = "0.00"
+    ws["I17"] = "=SUM(I12:I16)"
+    ws["I17"].font = F_BODY_BOLD
+    ws["I17"].alignment = AL_RIGHT
+    ws["I17"].number_format = "0.0000"
+    ws.merge_cells("J17:L17")
+    ws["J17"] = '=IF(ABS(I17-1)<0.0001,"VALID: Total Nilai Borda = 1,0000","PERIKSA INPUT")'
+    ws["J17"].font = F_LINK_BOLD
+    ws["J17"].alignment = AL_CENTER
     for col in range(1, 13):
-        c = ws.cell(13, col)
+        c = ws.cell(17, col)
         c.fill = FILL_TOTAL
         c.border = BORDER_TOTAL
-        if col in (4, 6, 8, 9):
-            c.font = F_BODY_BOLD
-            c.alignment = AL_CENTER
-            c.number_format = "0"
-    ws["J13"].font = F_LINK_BOLD
-    ws["J13"].alignment = AL_CENTER
-    ws.row_dimensions[13].height = 24
+    ws.row_dimensions[17].height = 25
 
-    # ---------------- Tabel 2: Papan Peringkat Terurut Otomatis (rows 15..21)
-    section_bar(ws, 15, "2. Papan Peringkat Konsensus Terurut Otomatis (Urut Juara #1 sampai #5 via INDEX/MATCH)", 12)
-    header_row(ws, 16, [
+    # ---------------- Tabel 3: Papan Peringkat Terurut Otomatis (rows 19..25)
+    section_bar(ws, 19, "3. Papan Peringkat Konsensus Terurut Otomatis (Urut Juara #1 sampai #5 via INDEX/MATCH)", 12)
+    header_row(ws, 20, [
         "Peringkat", "Kode", "Nama Alternatif", "",
-        "Total Poin", "Persen dari Maks (12)",
-        "Skor SAW\nCISO", "Skor SAW\nSOC Analyst", "Skor SAW\nNetAdmin",
+        "Poin Borda", "Nilai Borda",
+        "Skor SAW\nCISO (0-100)", "Skor SAW\nSOC (0-100)", "Skor SAW\nNetAdmin (0-100)",
         "Status Keputusan", "", ""
     ])
-    ws.merge_cells("C16:D16")
-    ws.merge_cells("J16:L16")
+    ws.merge_cells("C20:D20")
+    ws.merge_cells("J20:L20")
     for col in (3, 4, 10, 11, 12):
-        ws.cell(16, col).fill = FILL_SLATE
-        ws.cell(16, col).border = BORDER_HDR
+        ws.cell(20, col).fill = FILL_SLATE
+        ws.cell(20, col).border = BORDER_HDR
 
     for rank_i in range(1, 6):
-        r = 16 + rank_i  # rows 17..21
+        r = 20 + rank_i  # rows 21..25
         is_win = rank_i == 1
         fill = FILL_WIN if is_win else (FILL_ZEBRA if rank_i % 2 == 0 else FILL_WHITE)
 
         ws.cell(r, 1, rank_i).number_format = '"#"0'
-        ws.cell(r, 2, f"=INDEX($A$8:$A$12,MATCH(A{r},$L$8:$L$12,0))")
-        ws.cell(r, 3, f"=INDEX($B$8:$B$12,MATCH(A{r},$L$8:$L$12,0))")
-        ws.cell(r, 5, f"=INDEX($I$8:$I$12,MATCH(A{r},$L$8:$L$12,0))")
-        ws.cell(r, 6, f"=E{r}/12")
-        ws.cell(r, 7, f"=INDEX('03_DM1_CISO'!$H$37:$H$41,MATCH(B{r},'03_DM1_CISO'!$A$37:$A$41,0))")
-        ws.cell(r, 8, f"=INDEX('04_DM2_SOC_Analyst'!$H$37:$H$41,MATCH(B{r},'04_DM2_SOC_Analyst'!$A$37:$A$41,0))")
-        ws.cell(r, 9, f"=INDEX('05_DM3_Network_Admin'!$H$37:$H$41,MATCH(B{r},'05_DM3_Network_Admin'!$A$37:$A$41,0))")
-        ws.cell(r, 10, f'=IF(A{r}=1,"TERPILIH SEBAGAI SOLUSI UTAMA",IF(INDEX($J$8:$J$12,MATCH(A{r},$L$8:$L$12,0))="SERI (CISO)","Seri poin, diurutkan oleh CISO","Alternatif cadangan"))')
+        ws.cell(r, 2, f"=INDEX($A$12:$A$16,MATCH(A{r},$L$12:$L$16,0))")
+        ws.cell(r, 3, f"=INDEX($B$12:$B$16,MATCH(A{r},$L$12:$L$16,0))")
+        ws.cell(r, 5, f"=INDEX($H$12:$H$16,MATCH(A{r},$L$12:$L$16,0))")
+        ws.cell(r, 6, f"=INDEX($I$12:$I$16,MATCH(A{r},$L$12:$L$16,0))")
+        ws.cell(r, 7, f"=INDEX('03_DM1_CISO'!$I$37:$I$41,MATCH(B{r},'03_DM1_CISO'!$A$37:$A$41,0))")
+        ws.cell(r, 8, f"=INDEX('04_DM2_SOC_Analyst'!$I$37:$I$41,MATCH(B{r},'04_DM2_SOC_Analyst'!$A$37:$A$41,0))")
+        ws.cell(r, 9, f"=INDEX('05_DM3_Network_Admin'!$I$37:$I$41,MATCH(B{r},'05_DM3_Network_Admin'!$A$37:$A$41,0))")
+        ws.cell(r, 10, f'=IF(A{r}=1,"TERPILIH SEBAGAI SOLUSI UTAMA",IF(INDEX($J$12:$J$16,MATCH(A{r},$L$12:$L$16,0))="SERI (CISO)","Seri poin, diurutkan oleh CISO","Alternatif cadangan"))')
 
         ws.merge_cells(f"C{r}:D{r}")
         ws.merge_cells(f"J{r}:L{r}")
@@ -917,46 +975,46 @@ def build_konsensus_sheet(wb):
             elif col in (7, 8, 9):
                 c.font = F_LINK
             else:
-                c.font = F_BODY_BOLD if col in (1, 3, 5) else F_BODY
+                c.font = F_BODY_BOLD if col in (1, 3, 5, 6) else F_BODY
 
         ws.cell(r, 1).alignment = AL_CENTER
         ws.cell(r, 2).alignment = AL_CENTER
         ws.cell(r, 3).alignment = AL_LEFT
-        ws.cell(r, 5).alignment = AL_CENTER
-        ws.cell(r, 5).number_format = '0" poin"'
+        ws.cell(r, 5).alignment = AL_RIGHT
+        ws.cell(r, 5).number_format = "0.00"
         ws.cell(r, 6).alignment = AL_RIGHT
-        ws.cell(r, 6).number_format = "0.0%"
+        ws.cell(r, 6).number_format = "0.0000"
         for col in (7, 8, 9):
             ws.cell(r, col).alignment = AL_RIGHT
-            ws.cell(r, col).number_format = "0.0000"
+            ws.cell(r, col).number_format = "0.00"
         ws.cell(r, 10).alignment = AL_LEFT
         ws.row_dimensions[r].height = 25
 
-    # ---------------- Grafik Perbandingan (rows 23..40)
-    section_bar(ws, 23, "3. Visualisasi Perbandingan Poin Voting Borda & Skor SAW Individual", 12)
+    # ---------------- Grafik Perbandingan (rows 27..44)
+    section_bar(ws, 27, "4. Visualisasi Perbandingan Nilai Borda (Modul 7) & Skor SAW Individual", 12)
 
-    # Grafik 1: Total Poin Borda (Horizontal Bar)
+    # Grafik 1: Nilai Borda (Horizontal Bar)
     chart_borda = BarChart()
     chart_borda.type = "bar"
     chart_borda.style = 10
     chart_borda.roundedCorners = False
-    chart_borda.title = "Total Poin Voting Borda (Maksimal 12 Poin)"
+    chart_borda.title = "Nilai Borda Konsensus GDSS (Modul 7, Total = 1,0000)"
     chart_borda.title.overlay = False
     chart_borda.legend = None
     chart_borda.x_axis.delete = False
     chart_borda.y_axis.delete = False
-    chart_borda.y_axis.title = "Poin Borda"
+    chart_borda.y_axis.title = "Nilai Borda"
     chart_borda.y_axis.title.overlay = False
     chart_borda.y_axis.scaling.min = 0
-    chart_borda.y_axis.scaling.max = 12
-    data_borda = Reference(ws, min_col=5, min_row=16, max_row=21)
-    cats_borda = Reference(ws, min_col=3, min_row=17, max_row=21)
+    chart_borda.y_axis.scaling.max = 0.40
+    data_borda = Reference(ws, min_col=6, min_row=20, max_row=25)
+    cats_borda = Reference(ws, min_col=3, min_row=21, max_row=25)
     chart_borda.add_data(data_borda, titles_from_data=True)
     chart_borda.set_categories(cats_borda)
     chart_borda.series[0].graphicalProperties.solidFill = "1D4ED8"
     chart_borda.width = 16.5
     chart_borda.height = 9.5
-    ws.add_chart(chart_borda, "A25")
+    ws.add_chart(chart_borda, "A29")
 
     # Grafik 2: Perbandingan Skor SAW 3 Decision Maker (Clustered Column)
     chart_saw = BarChart()
@@ -964,18 +1022,18 @@ def build_konsensus_sheet(wb):
     chart_saw.grouping = "clustered"
     chart_saw.style = 10
     chart_saw.roundedCorners = False
-    chart_saw.title = "Perbandingan Skor SAW Individual per Jabatan"
+    chart_saw.title = "Perbandingan Skor SAW Individual per Jabatan (0-100)"
     chart_saw.title.overlay = False
     chart_saw.legend.position = "b"
     chart_saw.legend.overlay = False
     chart_saw.x_axis.delete = False
     chart_saw.y_axis.delete = False
-    chart_saw.y_axis.title = "Skor SAW (0 - 1)"
+    chart_saw.y_axis.title = "Skor SAW (0 - 100)"
     chart_saw.y_axis.title.overlay = False
     chart_saw.y_axis.scaling.min = 0
-    chart_saw.y_axis.scaling.max = 1.05
-    data_saw = Reference(ws, min_col=7, max_col=9, min_row=16, max_row=21)
-    cats_saw = Reference(ws, min_col=3, min_row=17, max_row=21)
+    chart_saw.y_axis.scaling.max = 105
+    data_saw = Reference(ws, min_col=7, max_col=9, min_row=20, max_row=25)
+    cats_saw = Reference(ws, min_col=3, min_row=21, max_row=25)
     chart_saw.add_data(data_saw, titles_from_data=True)
     chart_saw.set_categories(cats_saw)
     colors_dm = ["1E3A8A", "0F766E", "64748B"]
@@ -983,9 +1041,9 @@ def build_konsensus_sheet(wb):
         chart_saw.series[s_idx].graphicalProperties.solidFill = col_hex
     chart_saw.width = 18.0
     chart_saw.height = 9.5
-    ws.add_chart(chart_saw, "G25")
+    ws.add_chart(chart_saw, "G29")
 
-    set_widths(ws, {1: 11, 2: 26, 3: 11, 4: 10, 5: 11, 6: 11, 7: 13, 8: 11, 9: 12, 10: 15, 11: 12, 12: 12})
+    set_widths(ws, {1: 11, 2: 26, 3: 12, 4: 12, 5: 12, 6: 12, 7: 12, 8: 13, 9: 13, 10: 14, 11: 13, 12: 12})
     ws.freeze_panes = "C4"
 
 
@@ -1003,12 +1061,12 @@ def build_summary_sheet(wb):
     # Ringkasan Eksekutif Dinamis (rows 4..10)
     section_bar(ws, 4, "1. Ringkasan Eksekutif Hasil Konsensus (Terhubung Otomatis dari 06_Konsensus_Borda)", 8)
     kpis = [
-        ("Solusi SIEM Terpilih (#1)", "='06_Konsensus_Borda'!C17", "0", FILL_WIN, F_WIN),
-        ("Perolehan Poin Voting Borda", "='06_Konsensus_Borda'!E17", '0" dari 12 poin"', FILL_TOTAL, F_BODY_BOLD),
+        ("Solusi SIEM Terpilih (#1)", "='06_Konsensus_Borda'!C21", "@", FILL_WIN, F_WIN),
+        ("Nilai Borda & Poin Borda Pemenang", '=TEXT(\'06_Konsensus_Borda\'!F21,"0.0000")&" (Poin "&TEXT(\'06_Konsensus_Borda\'!E21,"0.00")&" dari "&TEXT(\'06_Konsensus_Borda\'!H17,"0.00")&")"', "@", FILL_TOTAL, F_BODY_BOLD),
         ("Pilihan #1 CISO (Level 3)", "='03_DM1_CISO'!H42", "@", FILL_WHITE, F_LINK_BOLD),
         ("Pilihan #1 SOC Analyst (Level 2)", "='04_DM2_SOC_Analyst'!H42", "@", FILL_WHITE, F_LINK_BOLD),
         ("Pilihan #1 Network Admin (Level 1)", "='05_DM3_Network_Admin'!H42", "@", FILL_WHITE, F_LINK_BOLD),
-        ("Catatan Pemecah Seri (Tie-Break)", '=IF(COUNTIF(\'06_Konsensus_Borda\'!J8:J12,"SERI (CISO)")>0,"Terdapat alternatif dengan poin Borda sama; urutan ditetapkan berdasarkan peringkat CISO (jabatan tertinggi).","Tidak ada poin seri pada sesi ini.")', "@", FILL_NOTE, F_BODY),
+        ("Catatan Pemecah Seri (Tie-Break)", '=IF(COUNTIF(\'06_Konsensus_Borda\'!J12:J16,"SERI (CISO)")>0,"Terdapat alternatif dengan Poin Borda identik; urutan ditetapkan berdasarkan peringkat CISO (jabatan tertinggi).","Tidak ada Poin Borda seri pada sesi ini (seluruh urutan terpisah eksak oleh akumulasi Skor SAW Modul 7).")', "@", FILL_NOTE, F_BODY),
     ]
     for i, (lbl, formula, fmt, fill, font) in enumerate(kpis):
         r = 5 + i
@@ -1072,7 +1130,7 @@ def build_summary_sheet(wb):
         (3, "03_DM1_CISO", "Individu (DM 1)", "Prioritas kriteria & penilaian CISO (Level 3): bobot ROC, normalisasi SAW, matriks terbobot, skor & ranking."),
         (4, "04_DM2_SOC_Analyst", "Individu (DM 2)", "Prioritas kriteria & penilaian SOC Analyst (Level 2): perhitungan penuh ROC + SAW independen."),
         (5, "05_DM3_Network_Admin", "Individu (DM 3)", "Prioritas kriteria & penilaian Network Admin (Level 1): perhitungan penuh ROC + SAW independen."),
-        (6, "06_Konsensus_Borda", "Konsensus & Grafik", "Rekap ranking 3 DM, konversi poin Borda (4..0), pemecah seri oleh CISO, papan juara terurut otomatis, & 2 grafik."),
+        (6, "06_Konsensus_Borda", "Konsensus & Grafik", "Tabel 1 Bobot Borda (5..1) & Tabel 2 Perhitungan Akhir GDSS (Modul 7): akumulasi Skor SAW, Poin Borda, Nilai Borda (Σ=1), papan juara & 2 grafik."),
         (7, "07_Penjelasan_Rumus", "Dokumentasi", "Penjelasan lengkap teori ROC, SAW, Borda Count, kamus fungsi Excel, dan panduan uji pembuktian saat presentasi."),
     ]
     for i, (no, nm, tahap, isi) in enumerate(sheets_info):
@@ -1199,30 +1257,30 @@ def build_docs_sheet(wb):
         ],
     )
 
-    # ---------------- ALGORITMA 3: BORDA + TIE-BREAK
+    # ---------------- ALGORITMA 3: BORDA MODUL 7 GDSS
     r = algo_block(
         r,
-        "3. ALGORITMA 3: Voting Borda Count + Pemecah Seri (Tie-Breaker) Jabatan Tertinggi",
+        "3. ALGORITMA 3: Metode Borda Modul 7 GDSS (Akumulasi Skor SAW Terbobot + Nilai Borda)",
         [
             (
                 "Fungsi & Peran",
-                "Menyatukan 3 daftar peringkat individual yang berbeda (CISO, SOC Analyst, Network Admin) menjadi satu keputusan konsensus kelompok. Dieksekusi oleh DM berjabatan tertinggi (CISO) setelah semua DM selesai menilai.",
-                "Dipakai di:\n- Konversi poin: kolom K37:K41 tiap sheet DM\n- Rekap & konsensus: 06_Konsensus_Borda (baris 8-21)\n- Ringkasan: 01_Panduan_dan_Ringkasan (D5:D10)",
+                "Menyatukan 3 hasil perangkingan & skor preferensi SAW dari masing-masing DM (CISO, SOC Analyst, Network Admin) menjadi keputusan kelompok secara proporsional sesuai Modul 7 Praktikum Sistem Informasi (GDSS). Dieksekusi oleh CISO (Level 3).",
+                "Dipakai di:\n- Bobot & Skor 0-100: kolom I & K tiap sheet DM\n- Tabel 1 & Tabel 2: 06_Konsensus_Borda (baris 6-25)\n- Ringkasan: 01_Panduan_dan_Ringkasan (D5:D10)",
             ),
             (
-                "Rumus Matematis",
-                "Untuk m = 5 alternatif, alternatif pada peringkat r (1..5) dari seorang DM memperoleh poin:\n  Poin(r) = m - r   -> (#1 = 4, #2 = 3, #3 = 2, #4 = 1, #5 = 0)\nTotal Poin Borda = Poin_CISO + Poin_SOC + Poin_NetAdmin (maksimal 3 * 4 = 12 poin).\nJika total poin seri, pemenangnya ditentukan oleh peringkat individual CISO (Level 3).",
-                "Konversi poin DM (K37):\n  =COUNTA($A$37:$A$41)-J37\nTotal Borda (06_Konsensus I8):\n  =D8+F8+H8\nDeteksi seri (J8):\n  =IF(COUNTIF($I$8:$I$12,I8)>1,\"SERI (CISO)\",\"Tunggal\")",
+                "Rumus Matematis (Modul 7)",
+                "1) Bobot Borda (Tabel 1): untuk m = 5 alternatif, Ranking r memperoleh bobot W_r = m - r + 1 (#1=5, #2=4, #3=3, #4=2, #5=1).\n2) Akumulasi Matriks Ranking: S_{i,r} = SUM(Skor SAW_d,i skala 0-100) untuk semua DM d yang menempatkan alternatif i di Ranking r.\n3) Poin Borda(i) = SUM(S_{i,r} * W_r, r = 1..5).\n4) Nilai Borda(i) = Poin Borda(i) / SUM(Poin Borda semua alternatif), jumlah seluruh Nilai Borda tepat = 1,0000.",
+                "Bobot Borda (06_Konsensus C8:G8):\n  =COUNTA($A$12:$A$16)-0 .. -4  -> 5,4,3,2,1\nAkumulasi Ranking r (C12:G16):\n  =IF(DM1!$J37=r,DM1!$I37,0)+...\nPoin Borda (H12):\n  =SUMPRODUCT(C12:G12,$C$8:$G$8)\nNilai Borda (I12):\n  =IF($H$17=0,0,H12/$H$17)",
             ),
             (
                 "Langkah Algoritma",
-                "1. Konversi peringkat #1..#5 dari tiap DM menjadi poin 4, 3, 2, 1, 0.\n2. Jumlahkan poin ketiga DM untuk masing-masing kandidat (total seluruh kandidat selalu 30 poin).\n3. Periksa apakah ada dua kandidat atau lebih dengan total poin sama.\n4. Tambahkan bobot tie-breaker mikro (5 - Rank_CISO) / 100 agar kandidat yang lebih tinggi di CISO selalu unggul tanpa pernah menggeser selisih 1 poin Borda utuh.\n5. Urutkan papan peringkat otomatis #1 sampai #5 menggunakan INDEX/MATCH.",
-                "Skor Kunci Tie-Break (K8):\n  =I8+(COUNTA($A$8:$A$12)-C8)/100\nPeringkat Akhir (L8):\n  =RANK(K8,$K$8:$K$12,0)\nPapan Urut Otomatis (C17:C21):\n  =INDEX($B$8:$B$12,MATCH(A17,$L$8:$L$12,0))",
+                "1. Ambil Skor SAW skala 0-100 dan peringkat #1..#5 dari ketiga DM.\n2. Kelompokkan skor tiap alternatif ke kolom Ranking 1..5 sesuai posisi peringkatnya di masing-masing DM (jumlahkan bila lebih dari 1 DM memberi ranking sama).\n3. Kalikan tiap kolom Ranking dengan Bobot Borda (5, 4, 3, 2, 1) lalu jumlahkan menjadi Poin Borda.\n4. Jumlahkan seluruh Poin Borda (Total = 3655,96), lalu bagi tiap Poin Borda dengan Total menghasilkan Nilai Borda.\n5. Urutkan #1..#5 otomatis (bila ada Poin Borda identik, pecahkan seri via ranking CISO).",
+                "Total Poin (H17):  =SUM(H12:H16)\nTotal Nilai (I17): =SUM(I12:I16) -> 1,0000\nSkor Kunci (K12):\n  =H12+(5-DM1!J37)/100000\nPeringkat Akhir (L12):\n  =RANK(K12,$K$12:$K$16,0)",
             ),
             (
-                "Bukti Kasus Seri & Padanan Kode",
-                "Wazuh = 4+4+2 = 10 poin (#1 TERPILIH).\nSplunk ES = 3+3+1 = 7 poin; Zabbix = 2+1+4 = 7 poin (SERI).\nSkor Kunci Splunk ES = 7 + (5-2)/100 = 7,03 > Zabbix = 7 + (5-3)/100 = 7,02, sehingga Splunk ES menempati #2 dan Zabbix #3. Elastic = 6 poin (#4), PRTG = 0 poin (#5).",
-                "Kode Rust: src/gdss.rs -> fn borda()\nOtorisasi level: src/api.rs -> proses_konsensus()\nUnit test: borda_dengan_seri (PASS)",
+                "Bukti Hitung & Padanan Kode",
+                "Wazuh: R1=(96,87+94,87)=191,73, R3=78,80 -> Poin = 191,73*5 + 78,80*3 = 1195,07 -> Nilai Borda = 0,3269 (#1).\nSplunk ES: R2=166,75, R4=78,27 -> Poin = 823,53 -> Nilai = 0,2253 (#2).\nZabbix: R1=80,80, R3=72,67, R4=65,75 -> Poin = 753,50 -> Nilai = 0,2061 (#3).\nElastic: Poin = 692,90 -> Nilai = 0,1895 (#4). PRTG: Poin = 190,96 -> Nilai = 0,0522 (#5). Total = 3655,96 (1,0000).",
+                "Kode Rust: src/gdss.rs -> fn borda()\nUnit test Rust: verifikasi_persis_modul_7_cantika_angga_rania (PASS) & konsistensi_simulasi_tiga_dm_borda_modul_7 (PASS)",
             ),
         ],
     )
@@ -1348,89 +1406,108 @@ def compute_expected_cache() -> dict[str, dict[str, tuple[str, str]]]:
             s = sum(w_vals)
             saws.append(s)
             d[f"H{r}"] = (repr(s), "")
-            d[f"I{r}"] = (str(int(round(s * 100))), "")
+            d[f"I{r}"] = (repr(s * 100.0), "")
 
         # Ranking anti-seri: RANK + COUNTIF($H$37:Hr, Hr) - 1
         ranks = []
-        borda_pts = []
+        borda_w = []
         for i in range(5):
             r = 37 + i
             gt = sum(1 for x in saws if x > saws[i])
             eq_before = sum(1 for k in range(i + 1) if saws[k] == saws[i])
             rk = gt + 1 + eq_before - 1
-            bp = 5 - rk
+            bw = 5 - rk + 1
             ranks.append(rk)
-            borda_pts.append(bp)
+            borda_w.append(bw)
             d[f"J{r}"] = (str(rk), "")
-            d[f"K{r}"] = (str(bp), "")
+            d[f"K{r}"] = (str(bw), "")
 
         win_idx = ranks.index(1)
         d["H42"] = (ALTERNATIF[win_idx][1], "str")
         d["J42"] = (repr(max(saws)), "")
-        d["K42"] = (str(sum(borda_pts)), "")
+        d["K42"] = (str(sum(borda_w)), "")
 
         cache[cfg["sheet"]] = d
-        dm_results[cfg["sheet"]] = {"saws": saws, "ranks": ranks, "borda": borda_pts, "winner": ALTERNATIF[win_idx][1]}
+        dm_results[cfg["sheet"]] = {
+            "saws": saws,
+            "saws100": [s * 100.0 for s in saws],
+            "ranks": ranks,
+            "borda_w": borda_w,
+            "winner": ALTERNATIF[win_idx][1],
+        }
 
-    # 06_Konsensus_Borda
+    # 06_Konsensus_Borda (Modul 7 GDSS)
     k_map = {}
     ciso = dm_results["03_DM1_CISO"]
     soc = dm_results["04_DM2_SOC_Analyst"]
     net = dm_results["05_DM3_Network_Admin"]
-    totals = [ciso["borda"][i] + soc["borda"][i] + net["borda"][i] for i in range(5)]
-    keys = [totals[i] + (5 - ciso["ranks"][i]) / 100.0 for i in range(5)]
+    dms_list = [ciso, soc, net]
+    wb_list = [5, 4, 3, 2, 1]
+    for r_i, w_val in enumerate(wb_list):
+        k_map[f"{get_column_letter(3 + r_i)}8"] = (str(w_val), "")
+    k_map["H8"] = (str(sum(wb_list)), "")
+
+    matriks = [[0.0] * 5 for _ in range(5)]
+    for i in range(5):
+        for dm_res in dms_list:
+            rk = dm_res["ranks"][i]
+            matriks[i][rk - 1] += dm_res["saws100"][i]
+
+    poins = [sum(matriks[i][r_i] * wb_list[r_i] for r_i in range(5)) for i in range(5)]
+    total_poin = sum(poins)
+    nilai_borda = [p / total_poin if total_poin > 1e-12 else 0.0 for p in poins]
+    keys = [poins[i] + (5 - ciso["ranks"][i]) / 100000.0 for i in range(5)]
     final_ranks = [1 + sum(1 for x in keys if x > keys[i]) for i in range(5)]
 
     for i in range(5):
-        r = 8 + i
-        is_tie = totals.count(totals[i]) > 1
+        r = 12 + i
+        is_tie = sum(1 for p in poins if abs(p - poins[i]) < 1e-6) > 1
         k_map[f"A{r}"] = (ALTERNATIF[i][0], "str")
         k_map[f"B{r}"] = (ALTERNATIF[i][1], "str")
-        k_map[f"C{r}"] = (str(ciso["ranks"][i]), "")
-        k_map[f"D{r}"] = (str(ciso["borda"][i]), "")
-        k_map[f"E{r}"] = (str(soc["ranks"][i]), "")
-        k_map[f"F{r}"] = (str(soc["borda"][i]), "")
-        k_map[f"G{r}"] = (str(net["ranks"][i]), "")
-        k_map[f"H{r}"] = (str(net["borda"][i]), "")
-        k_map[f"I{r}"] = (str(totals[i]), "")
+        for r_i in range(5):
+            cl = get_column_letter(3 + r_i)
+            k_map[f"{cl}{r}"] = (repr(matriks[i][r_i]), "")
+        k_map[f"H{r}"] = (repr(poins[i]), "")
+        k_map[f"I{r}"] = (repr(nilai_borda[i]), "")
         k_map[f"J{r}"] = ("SERI (CISO)" if is_tie else "Tunggal", "str")
         k_map[f"K{r}"] = (repr(keys[i]), "")
         k_map[f"L{r}"] = (str(final_ranks[i]), "")
 
-    k_map["D13"] = (str(sum(ciso["borda"])), "")
-    k_map["F13"] = (str(sum(soc["borda"])), "")
-    k_map["H13"] = (str(sum(net["borda"])), "")
-    k_map["I13"] = (str(sum(totals)), "")
-    k_map["J13"] = ("VALID: Total 30 poin sesuai", "str")
+    for r_i in range(5):
+        cl = get_column_letter(3 + r_i)
+        k_map[f"{cl}17"] = (repr(sum(matriks[i][r_i] for i in range(5))), "")
+    k_map["H17"] = (repr(total_poin), "")
+    k_map["I17"] = (repr(sum(nilai_borda)), "")
+    k_map["J17"] = ("VALID: Total Nilai Borda = 1,0000", "str")
 
     for rk in range(1, 6):
-        r = 16 + rk
+        r = 20 + rk
         idx = final_ranks.index(rk)
-        is_tie = totals.count(totals[idx]) > 1
+        is_tie = sum(1 for p in poins if abs(p - poins[idx]) < 1e-6) > 1
         k_map[f"B{r}"] = (ALTERNATIF[idx][0], "str")
         k_map[f"C{r}"] = (ALTERNATIF[idx][1], "str")
-        k_map[f"E{r}"] = (str(totals[idx]), "")
-        k_map[f"F{r}"] = (repr(totals[idx] / 12.0), "")
-        k_map[f"G{r}"] = (repr(ciso["saws"][idx]), "")
-        k_map[f"H{r}"] = (repr(soc["saws"][idx]), "")
-        k_map[f"I{r}"] = (repr(net["saws"][idx]), "")
+        k_map[f"E{r}"] = (repr(poins[idx]), "")
+        k_map[f"F{r}"] = (repr(nilai_borda[idx]), "")
+        k_map[f"G{r}"] = (repr(ciso["saws100"][idx]), "")
+        k_map[f"H{r}"] = (repr(soc["saws100"][idx]), "")
+        k_map[f"I{r}"] = (repr(net["saws100"][idx]), "")
         ket = "TERPILIH SEBAGAI SOLUSI UTAMA" if rk == 1 else ("Seri poin, diurutkan oleh CISO" if is_tie else "Alternatif cadangan")
         k_map[f"J{r}"] = (ket, "str")
     cache["06_Konsensus_Borda"] = k_map
 
     # 01_Panduan_dan_Ringkasan
     win_idx = final_ranks.index(1)
-    any_tie = any(totals.count(t) > 1 for t in totals)
+    any_tie = any(sum(1 for x in poins if abs(x - p) < 1e-6) > 1 for p in poins)
     cache["01_Panduan_dan_Ringkasan"] = {
         "D5": (ALTERNATIF[win_idx][1], "str"),
-        "D6": (str(totals[win_idx]), ""),
+        "D6": (f"{nilai_borda[win_idx]:.4f} (Poin {poins[win_idx]:.2f} dari {total_poin:.2f})", "str"),
         "D7": (ciso["winner"], "str"),
         "D8": (soc["winner"], "str"),
         "D9": (net["winner"], "str"),
         "D10": (
-            "Terdapat alternatif dengan poin Borda sama; urutan ditetapkan berdasarkan peringkat CISO (jabatan tertinggi)."
+            "Terdapat alternatif dengan Poin Borda identik; urutan ditetapkan berdasarkan peringkat CISO (jabatan tertinggi)."
             if any_tie
-            else "Tidak ada poin seri pada sesi ini.",
+            else "Tidak ada Poin Borda seri pada sesi ini (seluruh urutan terpisah eksak oleh akumulasi Skor SAW Modul 7).",
             "str",
         ),
     }
@@ -1543,16 +1620,18 @@ def verify_workbook(xlsx_path: Path):
     assert abs(ciso_v["H38"].value - 0.7566666667) < 1e-4, ciso_v["H38"].value
     assert abs(soc_v["H37"].value - 0.9486666667) < 1e-4, soc_v["H37"].value
     assert abs(net_v["H40"].value - 0.8080) < 1e-4, net_v["H40"].value
-    assert kon_v["C17"].value == "Wazuh" and kon_v["E17"].value == 10
-    assert kon_v["C18"].value == "Splunk Enterprise Security" and kon_v["E18"].value == 7
-    assert kon_v["C19"].value == "Zabbix" and kon_v["E19"].value == 7
-    assert kon_v["C20"].value == "Elastic Security (ELK)" and kon_v["E20"].value == 6
-    assert kon_v["C21"].value == "PRTG Network Monitor" and kon_v["E21"].value == 0
+    assert kon_v["C21"].value == "Wazuh" and abs(kon_v["E21"].value - 1195.0667) < 0.05
+    assert kon_v["C22"].value == "Splunk Enterprise Security" and abs(kon_v["E22"].value - 823.5333) < 0.05
+    assert kon_v["C23"].value == "Zabbix" and abs(kon_v["E23"].value - 753.50) < 0.05
+    assert kon_v["C24"].value == "Elastic Security (ELK)" and abs(kon_v["E24"].value - 692.90) < 0.05
+    assert kon_v["C25"].value == "PRTG Network Monitor" and abs(kon_v["E25"].value - 190.96) < 0.05
+    assert abs(kon_v["H17"].value - 3655.96) < 0.05
+    assert abs(kon_v["I17"].value - 1.0) < 1e-4
 
     print(f"✓ Audit workbook selesai: {len(wb_f.sheetnames)} sheet, {total_f} rumus aktif, 0 galat, 0 em dash.")
-    print("✓ Papan peringkat konsensus (cache terverifikasi):")
-    for r in range(17, 22):
-        print(f"  #{kon_v[f'A{r}'].value} {kon_v[f'C{r}'].value:<28} {kon_v[f'E{r}'].value:>2} poin  | {kon_v[f'J{r}'].value}")
+    print("✓ Papan peringkat konsensus Modul 7 (cache terverifikasi):")
+    for r in range(21, 26):
+        print(f"  #{kon_v[f'A{r}'].value} {kon_v[f'C{r}'].value:<28} Poin {kon_v[f'E{r}'].value:>7.2f} | Nilai {kon_v[f'F{r}'].value:.4f} | {kon_v[f'J{r}'].value}")
 
 
 def main():

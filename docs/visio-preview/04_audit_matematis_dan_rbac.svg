@@ -55,41 +55,41 @@
 <text x="60.0" y="401.0" text-anchor="start" fill="#F8FAFC" font-family="Segoe UI, Plus Jakarta Sans, Arial, sans-serif" font-size="13.5" font-weight="700">DM 1 · CISO (Level 3)</text>
 <text x="60.0" y="420.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">Prioritas: C2 &gt; C1 &gt; C3 &gt; C5 &gt; C4</text>
 <text x="60.0" y="436.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">Bobot ROC: 0,4567 | 0,2567 | 0,1567 | 0,09 | 0,04</text>
-<text x="60.0" y="453.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#1 Wazuh (A1)       SAW = 0,9687 -&gt; +4p</text>
-<text x="60.0" y="469.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#2 Splunk ES (A2)   SAW = 0,7567 -&gt; +3p</text>
-<text x="60.0" y="486.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#3 Zabbix (A4)      SAW = 0,7267 -&gt; +2p</text>
-<text x="60.0" y="502.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#4 Elastic (A3)     SAW = 0,6690 -&gt; +1p</text>
-<text x="60.0" y="519.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#5 PRTG (A5)        SAW = 0,5476 -&gt; +0p</text>
+<text x="60.0" y="453.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#1 Wazuh (A1)       SAW = 96,87 (×5)</text>
+<text x="60.0" y="469.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#2 Splunk ES (A2)   SAW = 75,67 (×4)</text>
+<text x="60.0" y="486.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#3 Zabbix (A4)      SAW = 72,67 (×3)</text>
+<text x="60.0" y="502.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#4 Elastic (A3)     SAW = 66,90 (×2)</text>
+<text x="60.0" y="519.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#5 PRTG (A5)        SAW = 54,76 (×1)</text>
 <rect x="425.0" y="360.0" width="355.0" height="325.0" rx="12" fill="#162038" stroke="#6366F1" stroke-width="1.6"/>
 <text x="440.0" y="382.0" text-anchor="start" fill="#A5B4FC" font-family="Consolas, IBM Plex Mono, monospace" font-size="10.5" font-weight="700">HASIL SAW SOC ANALYST</text>
 <text x="440.0" y="401.0" text-anchor="start" fill="#F8FAFC" font-family="Segoe UI, Plus Jakarta Sans, Arial, sans-serif" font-size="13.5" font-weight="700">DM 2 · SOC Analyst (Level 2)</text>
 <text x="440.0" y="420.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">Prioritas: C2 &gt; C3 &gt; C4 &gt; C5 &gt; C1</text>
 <text x="440.0" y="436.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">Bobot ROC: 0,4567 | 0,2567 | 0,1567 | 0,09 | 0,04</text>
-<text x="440.0" y="453.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#1 Wazuh (A1)       SAW = 0,9487 -&gt; +4p</text>
-<text x="440.0" y="469.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#2 Splunk ES (A2)   SAW = 0,9108 -&gt; +3p</text>
-<text x="440.0" y="486.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#3 Elastic (A3)     SAW = 0,8103 -&gt; +2p</text>
-<text x="440.0" y="502.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#4 Zabbix (A4)      SAW = 0,6575 -&gt; +1p</text>
-<text x="440.0" y="519.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#5 PRTG (A5)        SAW = 0,6520 -&gt; +0p</text>
+<text x="440.0" y="453.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#1 Wazuh (A1)       SAW = 94,87 (×5)</text>
+<text x="440.0" y="469.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#2 Splunk ES (A2)   SAW = 91,08 (×4)</text>
+<text x="440.0" y="486.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#3 Elastic (A3)     SAW = 81,03 (×3)</text>
+<text x="440.0" y="502.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#4 Zabbix (A4)      SAW = 65,75 (×2)</text>
+<text x="440.0" y="519.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#5 PRTG (A5)        SAW = 65,20 (×1)</text>
 <rect x="805.0" y="360.0" width="355.0" height="325.0" rx="12" fill="#162038" stroke="#3B82F6" stroke-width="1.6"/>
 <text x="820.0" y="382.0" text-anchor="start" fill="#A5B4FC" font-family="Consolas, IBM Plex Mono, monospace" font-size="10.5" font-weight="700">HASIL SAW NETWORK ADMIN</text>
 <text x="820.0" y="401.0" text-anchor="start" fill="#F8FAFC" font-family="Segoe UI, Plus Jakarta Sans, Arial, sans-serif" font-size="13.5" font-weight="700">DM 3 · Network Admin (Level 1)</text>
 <text x="820.0" y="420.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">Prioritas: C3 &gt; C4 &gt; C5 &gt; C2 &gt; C1</text>
 <text x="820.0" y="436.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">Bobot ROC: 0,4567 | 0,2567 | 0,1567 | 0,09 | 0,04</text>
-<text x="820.0" y="453.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#1 Zabbix (A4)      SAW = 0,8080 -&gt; +4p</text>
-<text x="820.0" y="469.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#2 Elastic (A3)     SAW = 0,7900 -&gt; +3p</text>
-<text x="820.0" y="486.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#3 Wazuh (A1)       SAW = 0,7880 -&gt; +2p</text>
-<text x="820.0" y="502.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#4 Splunk ES (A2)   SAW = 0,7827 -&gt; +1p</text>
-<text x="820.0" y="519.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#5 PRTG (A5)        SAW = 0,7100 -&gt; +0p</text>
+<text x="820.0" y="453.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#1 Zabbix (A4)      SAW = 80,80 (×5)</text>
+<text x="820.0" y="469.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#2 Elastic (A3)     SAW = 79,00 (×4)</text>
+<text x="820.0" y="486.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#3 Wazuh (A1)       SAW = 78,80 (×3)</text>
+<text x="820.0" y="502.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#4 Splunk ES (A2)   SAW = 78,27 (×2)</text>
+<text x="820.0" y="519.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#5 PRTG (A5)        SAW = 71,00 (×1)</text>
 <rect x="1205.0" y="360.0" width="350.0" height="325.0" rx="12" fill="#262015" stroke="#F6C97A" stroke-width="1.6"/>
 <text x="1220.0" y="382.0" text-anchor="start" fill="#F6C97A" font-family="Consolas, IBM Plex Mono, monospace" font-size="10.5" font-weight="700">KEPUTUSAN FINAL</text>
-<text x="1220.0" y="401.0" text-anchor="start" fill="#F8FAFC" font-family="Segoe UI, Plus Jakarta Sans, Arial, sans-serif" font-size="13.5" font-weight="700">Konsensus Voting Borda</text>
-<text x="1220.0" y="420.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">JUARA #1: WAZUH = 4+4+2 = 10 Poin</text>
-<text x="1220.0" y="436.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#2 Splunk ES    = 3+3+1 =  7 Poin*</text>
-<text x="1220.0" y="453.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#3 Zabbix       = 2+1+4 =  7 Poin*</text>
-<text x="1220.0" y="469.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#4 Elastic      = 1+2+3 =  6 Poin</text>
-<text x="1220.0" y="486.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#5 PRTG         = 0+0+0 =  0 Poin</text>
-<text x="1220.0" y="502.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">*Tie-Break CISO: Splunk (#2) &gt; Zabbix (#3)</text>
-<text x="1220.0" y="519.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">Status: 100% Cocok Rust &amp; 588 Rumus Excel</text>
+<text x="1220.0" y="401.0" text-anchor="start" fill="#F8FAFC" font-family="Segoe UI, Plus Jakarta Sans, Arial, sans-serif" font-size="13.5" font-weight="700">Borda Modul 7 GDSS (W = 5..1)</text>
+<text x="1220.0" y="420.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#1 WAZUH     1195,07 -&gt; 0,3269 (32,69%)</text>
+<text x="1220.0" y="436.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#2 Splunk ES  823,53 -&gt; 0,2253 (22,53%)</text>
+<text x="1220.0" y="453.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#3 Zabbix     753,50 -&gt; 0,2061 (20,61%)</text>
+<text x="1220.0" y="469.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#4 Elastic    692,90 -&gt; 0,1895 (18,95%)</text>
+<text x="1220.0" y="486.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">#5 PRTG       190,96 -&gt; 0,0522 ( 5,22%)</text>
+<text x="1220.0" y="502.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">Total Poin = 3655,96 · Σ Nilai = 1,0000</text>
+<text x="1220.0" y="519.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">100% Cocok Modul 7, Rust &amp; Excel Dinamis</text>
 <rect x="45.0" y="725.0" width="485.0" height="230.0" rx="12" fill="#11192E" stroke="#818CF8" stroke-width="1.6"/>
 <text x="60.0" y="747.0" text-anchor="start" fill="#A5B4FC" font-family="Consolas, IBM Plex Mono, monospace" font-size="10.5" font-weight="700">BUKTI AUDIT KEAMANAN</text>
 <text x="60.0" y="766.0" text-anchor="start" fill="#F8FAFC" font-family="Segoe UI, Plus Jakarta Sans, Arial, sans-serif" font-size="13.5" font-weight="700">Audit Keamanan &amp; Integritas Sesi</text>
@@ -100,10 +100,10 @@
 <rect x="555.0" y="725.0" width="485.0" height="230.0" rx="12" fill="#11192E" stroke="#34D399" stroke-width="1.6"/>
 <text x="570.0" y="747.0" text-anchor="start" fill="#34D399" font-family="Consolas, IBM Plex Mono, monospace" font-size="10.5" font-weight="700">BUKTI AUDIT MATEMATIS</text>
 <text x="570.0" y="766.0" text-anchor="start" fill="#F8FAFC" font-family="Segoe UI, Plus Jakarta Sans, Arial, sans-serif" font-size="13.5" font-weight="700">Verifikasi Silang 3 Sumber Independen</text>
-<text x="570.0" y="785.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">• Unit Test Rust (src/gdss.rs): 4 test lulus (ROC, SAW, Borda, 3-DM Excel)</text>
-<text x="570.0" y="801.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">• CLI Verifier: gdss-siem --eval (cetak tabel audit ke terminal)</text>
-<text x="570.0" y="818.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">• Workbook Excel: docs/Perhitungan-GDSS-SIEM.xlsx (7 sheet, 588 rumus)</text>
-<text x="570.0" y="834.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">• Web White-Box: /hasil menampilkan matriks X, R, W×R hingga 4 desimal</text>
+<text x="570.0" y="785.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">• Unit Test Rust (src/gdss.rs): 5 test lulus (termasuk uji Modul 7 PDF)</text>
+<text x="570.0" y="801.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">• CLI Verifier: gdss-siem --eval (cetak Tabel 1 &amp; Tabel 2 Modul 7)</text>
+<text x="570.0" y="818.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">• Workbook Excel: docs/Perhitungan-GDSS-SIEM.xlsx (7 sheet rumus aktif)</text>
+<text x="570.0" y="834.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">• Web White-Box: /hasil menampilkan Bobot Borda, Matriks Ranking &amp; 4 desimal</text>
 <rect x="1065.0" y="725.0" width="490.0" height="230.0" rx="12" fill="#11192E" stroke="#F6C97A" stroke-width="1.6"/>
 <text x="1080.0" y="747.0" text-anchor="start" fill="#F6C97A" font-family="Consolas, IBM Plex Mono, monospace" font-size="10.5" font-weight="700">BUKTI KESIAPAN DEMO UAS</text>
 <text x="1080.0" y="766.0" text-anchor="start" fill="#F8FAFC" font-family="Segoe UI, Plus Jakarta Sans, Arial, sans-serif" font-size="13.5" font-weight="700">Kesiapan Presentasi 1-Klik Tanpa Setup Manual</text>
@@ -112,6 +112,6 @@
 <text x="1080.0" y="818.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">• Peluncur 1-Klik: run.bat, demo-siap-voting.bat, demo-hasil-konsensus.bat</text>
 <text x="1080.0" y="834.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">• Prasetel Langsung di UI Login: 0/3 Kosong | 3/3 Siap Vote | Konsensus</text>
 <line x1="1160.0" y1="520.0" x2="1205.0" y2="520.0" stroke="#F6C97A" stroke-width="2" marker-end="url(#arrow-gold)"/>
-<rect x="1155.1" y="502.0" width="54.8" height="17" rx="5" fill="#0B1021" stroke="#F6C97A" stroke-width="0.9"/>
-<text x="1182.5" y="514.0" text-anchor="middle" fill="#E2E8F0" font-family="Consolas, monospace" font-size="10.5">Σ Poin</text>
+<rect x="1148.3" y="502.0" width="68.4" height="17" rx="5" fill="#0B1021" stroke="#F6C97A" stroke-width="0.9"/>
+<text x="1182.5" y="514.0" text-anchor="middle" fill="#E2E8F0" font-family="Consolas, monospace" font-size="10.5">Σ(SAW×W)</text>
 </svg>

@@ -7,7 +7,7 @@
   powershell -ExecutionPolicy Bypass -File .\scripts\package_release.ps1 -Version v1.3.0
 #>
 param(
-    [string]$Version = "v1.3.0"
+    [string]$Version = "v1.4.0"
 )
 
 $ErrorActionPreference = "Stop"
@@ -43,6 +43,8 @@ Copy-Item "firebase.json", ".firebaserc", "firestore.rules", "README.md", "LICEN
 Copy-Item "scripts\seed_emulator.py" (Join-Path $Stage "scripts\seed_emulator.py")
 
 $DocFiles = @(
+    "docs\Laporan-Lengkap-GDSS-SIEM.pdf",
+    "docs\Laporan-Lengkap-GDSS-SIEM.docx",
     "docs\Perhitungan-GDSS-SIEM.xlsx",
     "docs\Analisa-dan-Audit-E2E-GDSS-SIEM.vsdx",
     "docs\Presentasi-GDSS-SIEM-AI.pptx",

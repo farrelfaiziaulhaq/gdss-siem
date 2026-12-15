@@ -418,20 +418,27 @@ pub async fn proses_konsensus() -> Result<Konsensus, ServerFnError> {
         .find(|p| p.uid == user.uid)
         .map(|p| p.ranking.clone())
         .unwrap_or_default();
-    let rankings: Vec<Vec<String>> = penilaian.iter().map(|p| p.ranking.clone()).collect();
-    let h = crate::gdss::borda(&rankings, &ranking_tertinggi);
+    let pasangan_dm: Vec<(&std::collections::BTreeMap<String, f64>, &[String])> = penilaian
+        .iter()
+        .map(|p| (&p.skor, p.ranking.as_slice()))
+        .collect();
+    let h = crate::gdss::borda(&pasangan_dm, &ranking_tertinggi);
     let catatan = if h.ada_seri {
         format!(
-            "Ada alternatif dengan poin sama. Urutannya ditentukan oleh ranking individual {}.",
+            "Terdapat alternatif dengan Poin Borda identik. Urutan ditentukan oleh ranking individual {}.",
             user.jabatan
         )
     } else {
-        "Tidak ada poin seri.".to_string()
+        "Konsensus dihitung menggunakan Metode Borda Modul 7 GDSS (akumulasi Skor Preferensi SAW × Bobot Borda 5..1, dinormalisasi terhadap Total Poin Borda).".to_string()
     };
     let k = Konsensus {
-        metode: "Borda count".to_string(),
+        metode: "Metode Borda (Modul 7 GDSS)".to_string(),
+        bobot_borda: h.bobot_borda,
+        matriks_ranking: h.matriks_ranking,
         pemenang: h.ranking.first().cloned().unwrap_or_default(),
         poin: h.poin,
+        total_poin: h.total_poin,
+        nilai_borda: h.nilai_borda,
         ranking: h.ranking,
         diproses_oleh: user.nama.clone(),
         jabatan_pemroses: user.jabatan.clone(),

@@ -1513,6 +1513,40 @@ input:focus {
   align-items: center;
   gap: 0.45rem;
 }
+.grid-borda-modul7 {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 0.9rem;
+}
+@media (min-width: 1080px) {
+  .grid-borda-modul7 {
+    grid-template-columns: 185px minmax(0, 1fr);
+    align-items: start;
+  }
+}
+.kotak-bobot-borda,
+.kotak-matriks-borda {
+  background: var(--surface-subtle);
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  padding: 0.9rem 1rem;
+  min-width: 0;
+}
+.sub-tabel-judul {
+  font-size: 0.875rem;
+  font-weight: 700;
+  margin: 0 0 0.6rem;
+  color: var(--ink);
+}
+.tabel-borda-padat th,
+.tabel-borda-padat td {
+  padding: 0.62rem 0.5rem 0.62rem 0;
+  font-size: 0.8125rem;
+}
+.tabel-borda-padat thead th {
+  font-size: 0.72rem;
+}
 .lencana-seri {
   display: inline-block;
   padding: 0.1rem 0.45rem;

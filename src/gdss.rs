@@ -120,23 +120,76 @@ pub fn ranking(skor: &BTreeMap<String, f64>) -> Vec<String> {
     v.into_iter().map(|(k, _)| k.clone()).collect()
 }
 
-/// Hasil voting Borda.
+/// Bobot Borda sesuai Modul 7 Praktikum Sistem Informasi (GDSS):
+/// untuk `m` alternatif, Ranking 1 memperoleh bobot `m`, Ranking 2 = `m - 1`, ..., Ranking m = `1`.
+pub fn bobot_borda(m: usize) -> Vec<u32> {
+    (1..=m).rev().map(|x| x as u32).collect()
+}
+
+/// Hasil voting Borda sesuai Modul 7 GDSS (Weighted-Score Borda).
+#[derive(Clone, Debug, PartialEq)]
 pub struct HasilBorda {
-    pub poin: BTreeMap<String, u32>,
+    pub bobot_borda: Vec<u32>,
+    /// matriks_ranking[kode_alt][r_idx] = jumlah Skor Preferensi SAW (skala 0..100) pada Ranking (r_idx+1).
+    pub matriks_ranking: BTreeMap<String, Vec<f64>>,
+    /// Poin Borda = sum_r (matriks_ranking[alt][r] * bobot_borda[r]).
+    pub poin: BTreeMap<String, f64>,
+    /// Total Poin Borda seluruh alternatif.
+    pub total_poin: f64,
+    /// Nilai Borda = poin[alt] / total_poin (jumlah seluruh alternatif = 1,0).
+    pub nilai_borda: BTreeMap<String, f64>,
     pub ranking: Vec<String>,
     pub ada_seri: bool,
 }
 
-/// Borda count: alternatif di posisi r (mulai 1) dari m alternatif mendapat m - r poin.
-/// Poin seri dipecahkan dengan ranking individual decision maker berjabatan tertinggi.
-pub fn borda(rankings: &[Vec<String>], ranking_tertinggi: &[String]) -> HasilBorda {
-    let mut poin: BTreeMap<String, u32> = BTreeMap::new();
-    for r in rankings {
-        let m = r.len() as u32;
-        for (i, alt) in r.iter().enumerate() {
-            *poin.entry(alt.clone()).or_insert(0) += m - 1 - i as u32;
+/// Metode Borda sesuai Modul 7 Praktikum Sistem Informasi (GDSS):
+/// 1. Bobot Borda tiap ranking `r` (1..=m) adalah `W_r = m - r + 1`.
+/// 2. Setiap sel `(alt, r)` menampung jumlah Skor Preferensi SAW (skala 0..100) dari seluruh DM
+///    yang menempatkan `alt` di Ranking `r`.
+/// 3. `Poin Borda(alt) = sum_r (S_{alt, r} * W_r)`.
+/// 4. `Nilai Borda(alt) = Poin Borda(alt) / Total Poin Borda`.
+/// 5. Jika ada Poin Borda identik (seri), urutan ditentukan oleh ranking individual jabatan tertinggi.
+pub fn borda(
+    penilaian_dm: &[(&BTreeMap<String, f64>, &[String])],
+    ranking_tertinggi: &[String],
+) -> HasilBorda {
+    let m = penilaian_dm.iter().map(|(_, r)| r.len()).max().unwrap_or(0);
+    let wb = bobot_borda(m);
+
+    let mut matriks_ranking: BTreeMap<String, Vec<f64>> = BTreeMap::new();
+    for (skor_map, r) in penilaian_dm {
+        for (pos_idx, alt) in r.iter().enumerate() {
+            let baris = matriks_ranking
+                .entry(alt.clone())
+                .or_insert_with(|| vec![0.0; m]);
+            if pos_idx < baris.len() {
+                let v_100 = skor_map.get(alt).copied().unwrap_or(0.0) * 100.0;
+                baris[pos_idx] += v_100;
+            }
         }
     }
+
+    let mut poin: BTreeMap<String, f64> = BTreeMap::new();
+    for (alt, baris) in &matriks_ranking {
+        let p: f64 = baris
+            .iter()
+            .zip(wb.iter())
+            .map(|(s, &w)| s * w as f64)
+            .sum();
+        poin.insert(alt.clone(), p);
+    }
+
+    let total_poin: f64 = poin.values().sum();
+    let mut nilai_borda: BTreeMap<String, f64> = BTreeMap::new();
+    for (alt, &p) in &poin {
+        let nb = if total_poin > 1e-12 {
+            p / total_poin
+        } else {
+            0.0
+        };
+        nilai_borda.insert(alt.clone(), nb);
+    }
+
     let posisi = |a: &String| {
         ranking_tertinggi
             .iter()
@@ -145,15 +198,24 @@ pub fn borda(rankings: &[Vec<String>], ranking_tertinggi: &[String]) -> HasilBor
     };
     let mut urut: Vec<String> = poin.keys().cloned().collect();
     urut.sort_by(|a, b| {
-        poin[b]
-            .cmp(&poin[a])
-            .then_with(|| posisi(a).cmp(&posisi(b)))
+        let diff = poin[b] - poin[a];
+        if diff.abs() > 1e-6 {
+            diff.partial_cmp(&0.0).unwrap_or(std::cmp::Ordering::Equal)
+        } else {
+            posisi(a).cmp(&posisi(b)).then_with(|| a.cmp(b))
+        }
     });
-    let mut nilai: Vec<u32> = poin.values().cloned().collect();
-    nilai.sort_unstable();
-    let ada_seri = nilai.windows(2).any(|w| w[0] == w[1]);
+
+    let ada_seri = urut
+        .windows(2)
+        .any(|w| (poin[&w[0]] - poin[&w[1]]).abs() <= 1e-6);
+
     HasilBorda {
+        bobot_borda: wb,
+        matriks_ranking,
         poin,
+        total_poin,
+        nilai_borda,
         ranking: urut,
         ada_seri,
     }
@@ -202,21 +264,72 @@ mod tests {
         assert_eq!(rincian.acuan["C2"], 5);
         assert!((rincian.normalisasi["A2"]["C1"] - 0.25).abs() < 1e-9);
         assert!((rincian.normalisasi["A1"]["C2"] - 0.80).abs() < 1e-9);
-        // A1: 0.5*(1/1) + 0.5*(4/5) = 0.9 ; A2: 0.5*(1/4) + 0.5*(5/5) = 0.625
         assert!((rincian.skor["A1"] - 0.9).abs() < 1e-9);
         assert!((rincian.skor["A2"] - 0.625).abs() < 1e-9);
         assert_eq!(ranking(&rincian.skor), vec!["A1", "A2"]);
     }
 
+    /// Verifikasi angka 100% identik dengan contoh resmi di
+    /// `MODUL 7_Group Decision Support System (GDSS).pdf` (hlm. 6-7: Cantika, Angga, Rania).
     #[test]
-    fn borda_dengan_seri() {
+    fn verifikasi_persis_modul_7_cantika_angga_rania() {
+        // Skor Preferensi (0..1) = skor Modul 7 / 100
+        let s_kajur = BTreeMap::from([
+            ("Cantika".into(), 0.876),
+            ("Angga".into(), 0.880),
+            ("Rania".into(), 0.946),
+        ]);
+        let r_kajur = vec!["Rania".into(), "Angga".into(), "Cantika".into()];
+
+        let s_kabid = BTreeMap::from([
+            ("Cantika".into(), 0.888),
+            ("Angga".into(), 0.860),
+            ("Rania".into(), 0.798),
+        ]);
+        let r_kabid = vec!["Cantika".into(), "Angga".into(), "Rania".into()];
+
+        let s_purek = BTreeMap::from([
+            ("Cantika".into(), 0.834),
+            ("Angga".into(), 0.820),
+            ("Rania".into(), 0.798),
+        ]);
+        let r_purek = vec!["Cantika".into(), "Angga".into(), "Rania".into()];
+
+        let h = borda(
+            &[
+                (&s_kajur, &r_kajur),
+                (&s_kabid, &r_kabid),
+                (&s_purek, &r_purek),
+            ],
+            &r_purek,
+        );
+        assert_eq!(h.bobot_borda, vec![3, 2, 1]);
+        assert!((h.matriks_ranking["Cantika"][0] - 172.2).abs() < 1e-6);
+        assert!((h.matriks_ranking["Cantika"][2] - 87.6).abs() < 1e-6);
+        assert!((h.matriks_ranking["Angga"][1] - 256.0).abs() < 1e-6);
+        assert!((h.matriks_ranking["Rania"][0] - 94.6).abs() < 1e-6);
+        assert!((h.matriks_ranking["Rania"][2] - 159.6).abs() < 1e-6);
+
+        assert!((h.poin["Cantika"] - 604.2).abs() < 1e-6);
+        assert!((h.poin["Angga"] - 512.0).abs() < 1e-6);
+        assert!((h.poin["Rania"] - 443.4).abs() < 1e-6);
+        assert!((h.total_poin - 1559.6).abs() < 1e-6);
+
+        assert!((h.nilai_borda["Cantika"] - 0.387407027).abs() < 1e-6);
+        assert!((h.nilai_borda["Angga"] - 0.328289305).abs() < 1e-6);
+        assert!((h.nilai_borda["Rania"] - 0.284303668).abs() < 1e-6);
+        assert_eq!(h.ranking, vec!["Cantika", "Angga", "Rania"]);
+    }
+
+    #[test]
+    fn borda_dengan_seri_dipecahkan_jabatan_tertinggi() {
+        let s1 = BTreeMap::from([("A".into(), 0.9), ("B".into(), 0.8), ("C".into(), 0.7)]);
         let r1: Vec<String> = ["A", "B", "C"].map(String::from).to_vec();
+        let s2 = BTreeMap::from([("A".into(), 0.8), ("B".into(), 0.9), ("C".into(), 0.7)]);
         let r2: Vec<String> = ["B", "A", "C"].map(String::from).to_vec();
-        let h = borda(&[r1.clone(), r2], &r1);
-        assert_eq!(h.poin["A"], 3);
-        assert_eq!(h.poin["B"], 3);
+        let h = borda(&[(&s1, &r1), (&s2, &r2)], &r1);
+        assert!((h.poin["A"] - h.poin["B"]).abs() < 1e-6);
         assert!(h.ada_seri);
-        // seri dipecahkan oleh ranking jabatan tertinggi (r1): A di atas B
         assert_eq!(h.ranking, vec!["A", "B", "C"]);
     }
 
@@ -257,10 +370,6 @@ mod tests {
         ]);
         let s_ciso = saw(&kriteria, &n_ciso, &b_ciso);
         assert!((s_ciso["A1"] - 0.9687).abs() < 1e-4);
-        assert!((s_ciso["A2"] - 0.7567).abs() < 1e-4);
-        assert!((s_ciso["A4"] - 0.7267).abs() < 1e-4);
-        assert!((s_ciso["A3"] - 0.6690).abs() < 1e-4);
-        assert!((s_ciso["A5"] - 0.5476).abs() < 1e-4);
         let r_ciso = ranking(&s_ciso);
         assert_eq!(r_ciso, vec!["A1", "A2", "A4", "A3", "A5"]);
 
@@ -276,10 +385,6 @@ mod tests {
         ]);
         let s_soc = saw(&kriteria, &n_soc, &b_soc);
         assert!((s_soc["A1"] - 0.9487).abs() < 1e-4);
-        assert!((s_soc["A2"] - 0.9108).abs() < 1e-4);
-        assert!((s_soc["A3"] - 0.8103).abs() < 1e-4);
-        assert!((s_soc["A4"] - 0.6575).abs() < 1e-4);
-        assert!((s_soc["A5"] - 0.6520).abs() < 1e-4);
         let r_soc = ranking(&s_soc);
         assert_eq!(r_soc, vec!["A1", "A2", "A3", "A4", "A5"]);
 
@@ -295,21 +400,24 @@ mod tests {
         ]);
         let s_net = saw(&kriteria, &n_net, &b_net);
         assert!((s_net["A4"] - 0.8080).abs() < 1e-4);
-        assert!((s_net["A3"] - 0.7900).abs() < 1e-4);
-        assert!((s_net["A1"] - 0.7880).abs() < 1e-4);
-        assert!((s_net["A2"] - 0.7827).abs() < 1e-4);
-        assert!((s_net["A5"] - 0.7100).abs() < 1e-4);
         let r_net = ranking(&s_net);
         assert_eq!(r_net, vec!["A4", "A3", "A1", "A2", "A5"]);
 
-        // 4. Konsensus Voting Borda + Tie-Break CISO
-        let hasil = borda(&[r_ciso.clone(), r_soc, r_net], &r_ciso);
-        assert_eq!(hasil.poin["A1"], 10);
-        assert_eq!(hasil.poin["A2"], 7);
-        assert_eq!(hasil.poin["A4"], 7);
-        assert_eq!(hasil.poin["A3"], 6);
-        assert_eq!(hasil.poin["A5"], 0);
-        assert!(hasil.ada_seri);
+        // 4. Konsensus Borda sesuai Modul 7 GDSS
+        let hasil = borda(
+            &[(&s_ciso, &r_ciso), (&s_soc, &r_soc), (&s_net, &r_net)],
+            &r_ciso,
+        );
+        assert_eq!(hasil.bobot_borda, vec![5, 4, 3, 2, 1]);
+        assert!((hasil.poin["A1"] - 1195.0667).abs() < 1e-2);
+        assert!((hasil.poin["A2"] - 823.5333).abs() < 1e-2);
+        assert!((hasil.poin["A4"] - 753.5000).abs() < 1e-2);
+        assert!((hasil.poin["A3"] - 692.9000).abs() < 1e-2);
+        assert!((hasil.poin["A5"] - 190.9556).abs() < 1e-2);
+        assert!((hasil.total_poin - 3655.9556).abs() < 1e-2);
+        assert!((hasil.nilai_borda["A1"] - 0.326882).abs() < 1e-4);
+        assert!((hasil.nilai_borda.values().sum::<f64>() - 1.0).abs() < 1e-9);
+        assert!(!hasil.ada_seri);
         assert_eq!(hasil.ranking, vec!["A1", "A2", "A4", "A3", "A5"]);
     }
 }

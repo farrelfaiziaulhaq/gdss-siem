@@ -201,21 +201,27 @@ fn build_collections_for_scenario(
     if skenario == SkenarioDemo::KonsensusSelesai && !daftar_penilaian.is_empty() {
         daftar_penilaian.sort_by_key(|p| std::cmp::Reverse(p.level));
         let tertinggi = &daftar_penilaian[0];
-        let rankings: Vec<Vec<String>> =
-            daftar_penilaian.iter().map(|p| p.ranking.clone()).collect();
-        let h = gdss::borda(&rankings, &tertinggi.ranking);
+        let pasangan_dm: Vec<(&BTreeMap<String, f64>, &[String])> = daftar_penilaian
+            .iter()
+            .map(|p| (&p.skor, p.ranking.as_slice()))
+            .collect();
+        let h = gdss::borda(&pasangan_dm, &tertinggi.ranking);
         let catatan = if h.ada_seri {
             format!(
-                "Ada alternatif dengan poin sama. Urutannya ditentukan oleh ranking individual {}.",
+                "Terdapat alternatif dengan Poin Borda identik. Urutan ditentukan oleh ranking individual {}.",
                 tertinggi.jabatan
             )
         } else {
-            "Tidak ada poin seri.".to_string()
+            "Konsensus dihitung menggunakan Metode Borda Modul 7 GDSS (akumulasi Skor Preferensi SAW × Bobot Borda 5..1, dinormalisasi terhadap Total Poin Borda).".to_string()
         };
         let k = Konsensus {
-            metode: "Borda count".to_string(),
+            metode: "Metode Borda (Modul 7 GDSS)".to_string(),
+            bobot_borda: h.bobot_borda,
+            matriks_ranking: h.matriks_ranking,
             pemenang: h.ranking.first().cloned().unwrap_or_default(),
             poin: h.poin,
+            total_poin: h.total_poin,
+            nilai_borda: h.nilai_borda,
             ranking: h.ranking,
             diproses_oleh: tertinggi.nama.clone(),
             jabatan_pemroses: tertinggi.jabatan.clone(),
@@ -1056,18 +1062,21 @@ impl Firebase {
     }
 }
 
-/// Mencetak laporan verifikasi audit matematis E2E (ROC + SAW 3 DM + Voting Borda + Tie-Break) di terminal.
+/// Mencetak laporan verifikasi audit matematis E2E (ROC + SAW 3 DM + Borda Modul 7 GDSS) di terminal.
 pub fn cetak_audit_matematis_cli() {
     let seed = load_seed_bundle();
-    println!("=========================================================================");
+    println!("=================================================================================");
     println!("  AUDIT MATEMATIS END-TO-END — GDSS PEMILIHAN SIEM UNTUK TIM SOC");
-    println!("  Metode: Rank Order Centroid (ROC) + Simple Additive Weighting (SAW) + Borda");
-    println!("=========================================================================\n");
+    println!("  Metode: ROC + SAW + Voting Borda (Modul 7 GDSS: Bobot m..1 & Akumulasi SAW)");
+    println!("=================================================================================\n");
 
     let mut akun = seed.akun.clone();
     akun.sort_by_key(|a| std::cmp::Reverse(a.level));
 
-    let mut semua_ranking: Vec<Vec<String>> = Vec::new();
+    let m = seed.alternatif.len();
+    let bobot_b = gdss::bobot_borda(m);
+
+    let mut semua_data_dm: Vec<(BTreeMap<String, f64>, Vec<String>)> = Vec::new();
     let mut ranking_tertinggi: Vec<String> = Vec::new();
 
     for a in &akun {
@@ -1093,47 +1102,83 @@ pub fn cetak_audit_matematis_cli() {
         for (idx, kode_alt) in urut.iter().enumerate() {
             let nm = crate::model::nama_alt(&seed.alternatif, kode_alt);
             let s = rincian.skor.get(kode_alt).copied().unwrap_or(0.0);
+            let w_r = bobot_b.get(idx).copied().unwrap_or(1);
             println!(
-                "    #{:<2} {:<28} ({}) -> SAW = {:.4} (Borda +{} poin)",
+                "    #{:<2} {:<28} ({}) -> SAW = {:.4} ({:>6.2}) | Bobot Borda = x{}",
                 idx + 1,
                 nm,
                 kode_alt,
                 s,
-                seed.alternatif.len().saturating_sub(idx + 1)
+                s * 100.0,
+                w_r
             );
         }
         println!();
-        semua_ranking.push(urut);
+        semua_data_dm.push((rincian.skor, urut));
     }
 
-    let hasil = gdss::borda(&semua_ranking, &ranking_tertinggi);
-    println!("-------------------------------------------------------------------------");
-    println!("  HASIL KONSENSUS KELOMPOK (VOTING BORDA + TIE-BREAKER CISO)");
-    println!("-------------------------------------------------------------------------");
+    let pasangan_dm: Vec<(&BTreeMap<String, f64>, &[String])> = semua_data_dm
+        .iter()
+        .map(|(s, r)| (s, r.as_slice()))
+        .collect();
+    let hasil = gdss::borda(&pasangan_dm, &ranking_tertinggi);
+
+    println!("---------------------------------------------------------------------------------");
+    println!(
+        "  TABEL 1. BOBOT BORDA (MODUL 7 GDSS): {}",
+        hasil
+            .bobot_borda
+            .iter()
+            .enumerate()
+            .map(|(i, w)| format!("Rank #{} = {}", i + 1, w))
+            .collect::<Vec<_>>()
+            .join(" | ")
+    );
+    println!("---------------------------------------------------------------------------------");
+    println!("  TABEL 2. PERHITUNGAN AKHIR GDSS (METODE BORDA MODUL 7)");
+    println!(
+        "  {:<3} {:<26} {:>8} {:>8} {:>8} {:>8} {:>8} {:>10} {:>10}",
+        "#", "Alternatif", "Rank 1", "Rank 2", "Rank 3", "Rank 4", "Rank 5", "Poin Borda", "Nilai"
+    );
+    println!("---------------------------------------------------------------------------------");
     for (idx, kode_alt) in hasil.ranking.iter().enumerate() {
         let nm = crate::model::nama_alt(&seed.alternatif, kode_alt);
-        let p = hasil.poin.get(kode_alt).copied().unwrap_or(0);
-        let tag = if idx == 0 {
-            " [TERPILIH / JUARA 1]"
-        } else {
-            ""
-        };
+        let baris = hasil
+            .matriks_ranking
+            .get(kode_alt)
+            .cloned()
+            .unwrap_or_else(|| vec![0.0; m]);
+        let p = hasil.poin.get(kode_alt).copied().unwrap_or(0.0);
+        let nb = hasil.nilai_borda.get(kode_alt).copied().unwrap_or(0.0);
+        let tag = if idx == 0 { " *JUARA 1*" } else { "" };
         println!(
-            "  Peringkat #{}: {:<28} ({}) = {:>2} poin{}",
+            "  #{:<2} {:<26} {:>8.2} {:>8.2} {:>8.2} {:>8.2} {:>8.2} {:>10.2} {:>10.4}{}",
             idx + 1,
             nm,
-            kode_alt,
+            baris.first().copied().unwrap_or(0.0),
+            baris.get(1).copied().unwrap_or(0.0),
+            baris.get(2).copied().unwrap_or(0.0),
+            baris.get(3).copied().unwrap_or(0.0),
+            baris.get(4).copied().unwrap_or(0.0),
             p,
+            nb,
             tag
         );
     }
+    println!("---------------------------------------------------------------------------------");
+    let total_nb: f64 = hasil.nilai_borda.values().sum();
+    println!("  TOTAL{:>69.2} {:>10.4}", hasil.total_poin, total_nb);
     if hasil.ada_seri {
         println!(
-            "\n  Catatan Audit Tie-Break: Terdapat poin Borda seri (7 poin), diputuskan secara"
+            "\n  Catatan Audit Tie-Break: Terdapat Poin Borda identik, diputuskan deterministik"
         );
-        println!("  deterministik mengikuti ranking individual jabatan tertinggi (CISO).");
+        println!("  mengikuti ranking individual jabatan tertinggi (CISO).");
+    } else {
+        println!(
+            "\n  Catatan Audit: Tidak ada Poin Borda seri; seluruh urutan terpisah secara eksak."
+        );
     }
-    println!("=========================================================================");
+    println!("=================================================================================");
 }
 
 fn str_of(v: &Value, k: &str) -> String {

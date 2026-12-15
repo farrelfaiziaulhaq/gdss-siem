@@ -88,7 +88,21 @@ pub struct Penilaian {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Konsensus {
     pub metode: String,
-    pub poin: BTreeMap<String, u32>,
+    /// Bobot Borda tiap peringkat 1..=m sesuai Modul 7 GDSS: [m, m-1, ..., 1].
+    #[serde(default)]
+    pub bobot_borda: Vec<u32>,
+    /// Matriks akumulasi Skor Preferensi SAW (skala 0..100) per peringkat (Modul 7):
+    /// matriks_ranking[kode_alt][r_idx] = jumlah V_d,i dari semua DM yang menempatkan alt di Ranking (r_idx+1).
+    #[serde(default)]
+    pub matriks_ranking: BTreeMap<String, Vec<f64>>,
+    /// Poin Borda per alternatif = sum_r (matriks_ranking[alt][r] * bobot_borda[r]).
+    pub poin: BTreeMap<String, f64>,
+    /// Total seluruh Poin Borda (penyebut Nilai Borda).
+    #[serde(default)]
+    pub total_poin: f64,
+    /// Nilai Borda ternormalisasi = poin[alt] / total_poin (jumlah seluruh alternatif = 1,0000).
+    #[serde(default)]
+    pub nilai_borda: BTreeMap<String, f64>,
     pub ranking: Vec<String>,
     pub pemenang: String,
     pub diproses_oleh: String,
@@ -182,6 +196,11 @@ pub fn waktu_tampil(iso: &str) -> String {
 /// Angka desimal dengan koma, sesuai kebiasaan penulisan Indonesia.
 pub fn desimal(x: f64, digit: usize) -> String {
     format!("{x:.digit$}").replace('.', ",")
+}
+
+/// Skala indeks 0,00 sampai 100,00 (2 desimal koma) sesuai tampilan Skor Preferensi Modul 7 GDSS.
+pub fn indeks_100_dua(x: f64) -> String {
+    format!("{:.2}", x * 100.0).replace('.', ",")
 }
 
 /// Skala indeks 0,0 sampai 100,0 (1 desimal koma) agar pembeda tipis seperti 79,0 vs 78,8 tetap terlihat jelas.

@@ -38,13 +38,13 @@
 <text x="1195.0" y="177.0" text-anchor="start" fill="#F6C97A" font-family="Consolas, IBM Plex Mono, monospace" font-size="10.5" font-weight="700">ENTITAS / KOLEKSI 6 (HASIL)</text>
 <text x="1195.0" y="196.0" text-anchor="start" fill="#F8FAFC" font-family="Segoe UI, Plus Jakarta Sans, Arial, sans-serif" font-size="13.5" font-weight="700">konsensus/{sesi_id}</text>
 <text x="1195.0" y="215.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">PK,FK sesi_id : String (Relasi 1:1 ke sesi)</text>
-<text x="1195.0" y="231.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">      metode : "Borda count"</text>
-<text x="1195.0" y="248.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">      poin : Map&lt;KodeAlt, u32&gt;</text>
-<text x="1195.0" y="264.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">      ranking : Array&lt;KodeAlt&gt;</text>
-<text x="1195.0" y="281.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">      pemenang : KodeAlt ("A1" Wazuh)</text>
-<text x="1195.0" y="297.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">      diproses_oleh &amp; jabatan_pemroses</text>
-<text x="1195.0" y="314.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">      diproses_pada : ISO-8601 WIB</text>
-<text x="1195.0" y="330.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">      catatan : Penjelasan tie-breaker</text>
+<text x="1195.0" y="231.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">      metode : "Borda (Modul 7 GDSS)"</text>
+<text x="1195.0" y="248.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">      bobot_borda : [5, 4, 3, 2, 1]</text>
+<text x="1195.0" y="264.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">      matriks_ranking : Map&lt;Alt, Vec&lt;f64&gt;&gt;</text>
+<text x="1195.0" y="281.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">      poin &amp; total_poin : f64 (3655,96)</text>
+<text x="1195.0" y="297.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">      nilai_borda : Map&lt;Alt, f64&gt; (Σ=1,0000)</text>
+<text x="1195.0" y="314.0" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">      pemenang : "A1" (Wazuh · 0,3269)</text>
+<text x="1195.0" y="330.5" text-anchor="start" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">      diproses_oleh, diproses_pada, catatan</text>
 <rect x="555.0" y="485.0" width="475.0" height="355.0" rx="12" fill="#17243E" stroke="#6366F1" stroke-width="1.6"/>
 <text x="570.0" y="507.0" text-anchor="start" fill="#A5B4FC" font-family="Consolas, IBM Plex Mono, monospace" font-size="10.5" font-weight="700">ENTITAS / SUBKOLEKSI 5 (INTI)</text>
 <text x="570.0" y="526.0" text-anchor="start" fill="#F8FAFC" font-family="Segoe UI, Plus Jakarta Sans, Arial, sans-serif" font-size="13.5" font-weight="700">sesi/{sesi_id}/penilaian/{uid}</text>

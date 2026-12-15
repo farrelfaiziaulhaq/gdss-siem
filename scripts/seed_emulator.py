@@ -101,17 +101,33 @@ def saw(nilai, bobot):
     return skor
 
 
-def borda(rankings, ranking_tertinggi):
-    poin = {}
-    for r in rankings:
-        m = len(r)
-        for idx, alt in enumerate(r):
-            poin[alt] = poin.get(alt, 0) + (m - 1 - idx)
+def borda(penilaian_dm, ranking_tertinggi):
+    """Metode Borda sesuai Modul 7 GDSS:
+    - Bobot Borda untuk m alternatif: [m, m-1, ..., 1]
+    - Setiap sel (alt, rank) menampung akumulasi Skor SAW (skala 0..100) dari DM yang menempatkan alt di rank tsb
+    - Poin Borda = sum(S_{alt,r} * W_r), Nilai Borda = Poin Borda / Total Poin Borda
+    """
+    m = max((len(d["ranking"]) for d in penilaian_dm), default=0)
+    bobot_borda = [m - r for r in range(m)]
+    matriks = {}
+    for d in penilaian_dm:
+        for idx, alt in enumerate(d["ranking"]):
+            baris = matriks.setdefault(alt, [0.0] * m)
+            baris[idx] += d["skor"].get(alt, 0.0) * 100.0
+    poin = {
+        alt: sum(s * w for s, w in zip(baris, bobot_borda))
+        for alt, baris in matriks.items()
+    }
+    total_poin = sum(poin.values())
+    nilai_borda = {
+        alt: (p / total_poin if total_poin > 1e-12 else 0.0)
+        for alt, p in poin.items()
+    }
     pos = {alt: i for i, alt in enumerate(ranking_tertinggi)}
-    urut = sorted(poin, key=lambda a: (-poin[a], pos.get(a, 999)))
+    urut = sorted(poin, key=lambda a: (-round(poin[a], 6), pos.get(a, 999), a))
     vals = sorted(poin.values())
-    ada_seri = any(vals[i] == vals[i + 1] for i in range(len(vals) - 1))
-    return poin, urut, ada_seri
+    ada_seri = any(abs(vals[i + 1] - vals[i]) <= 1e-6 for i in range(len(vals) - 1))
+    return bobot_borda, matriks, poin, total_poin, nilai_borda, urut, ada_seri
 
 
 def main():
@@ -161,14 +177,21 @@ def main():
     if isi_konsensus and daftar_penilaian:
         daftar_penilaian.sort(key=lambda x: -x["level"])
         tertinggi = daftar_penilaian[0]
-        poin, urut, ada_seri = borda([d["ranking"] for d in daftar_penilaian], tertinggi["ranking"])
+        bobot_borda, matriks, poin, total_poin, nilai_borda, urut, ada_seri = borda(
+            daftar_penilaian, tertinggi["ranking"]
+        )
         catatan = (
-            f"Ada alternatif dengan poin sama. Urutannya ditentukan oleh ranking individual {tertinggi['jabatan']}."
-            if ada_seri else "Tidak ada poin seri."
+            f"Terdapat alternatif dengan Poin Borda identik. Urutannya diputuskan oleh ranking individual {tertinggi['jabatan']}."
+            if ada_seri
+            else "Tidak ada Poin Borda seri; seluruh peringkat terpisah secara eksak oleh akumulasi Skor SAW terbobot (Modul 7 GDSS)."
         )
         set_doc(f"konsensus/{SESI}", {
-            "metode": "Borda count",
+            "metode": "Borda (Modul 7 GDSS)",
+            "bobot_borda": bobot_borda,
+            "matriks_ranking": matriks,
             "poin": poin,
+            "total_poin": total_poin,
+            "nilai_borda": nilai_borda,
             "ranking": urut,
             "pemenang": urut[0],
             "diproses_oleh": tertinggi["nama"],
@@ -176,7 +199,10 @@ def main():
             "diproses_pada": "2026-12-08T09:05:00+07:00",
             "catatan": catatan,
         })
-        print(f"Konsensus Borda tersimpan: pemenang {urut[0]} ({poin[urut[0]]} poin)")
+        print(
+            f"Konsensus Borda Modul 7 tersimpan: pemenang {urut[0]} "
+            f"(Poin {poin[urut[0]]:.2f}, Nilai Borda {nilai_borda[urut[0]]:.4f})"
+        )
 
 
 if __name__ == "__main__":

@@ -8,7 +8,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 export PATH="$HOME/.cargo/bin:$PATH"
 
-VERSION="${1:-v1.3.0}"
+VERSION="${1:-v1.4.0}"
 ARCH="$(uname -m)"
 OS="$(uname -s | tr '[:upper:]' '[:lower:]')"
 NAME="gdss-siem-${VERSION}-${OS}-${ARCH}"
@@ -38,6 +38,8 @@ chmod +x "$STAGE/run.sh" "$STAGE/setup.sh" "$STAGE/start.sh"
 cp scripts/seed_emulator.py "$STAGE/scripts/"
 
 for df in \
+  docs/Laporan-Lengkap-GDSS-SIEM.pdf \
+  docs/Laporan-Lengkap-GDSS-SIEM.docx \
   docs/Perhitungan-GDSS-SIEM.xlsx \
   docs/Analisa-dan-Audit-E2E-GDSS-SIEM.vsdx \
   docs/Presentasi-GDSS-SIEM-AI.pptx \

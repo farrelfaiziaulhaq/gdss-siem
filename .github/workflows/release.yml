@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Tag versi (mis. v1.3.0)"
+        description: "Tag versi (mis. v1.4.0)"
         required: true
-        default: "v1.3.0"
+        default: "v1.4.0"
 
 permissions:
   contents: write
@@ -118,7 +118,7 @@ jobs:
           cat << EOF > /tmp/release_notes.md
           ### Paket Siap Pakai ${TAG} — Sekali Klik Langsung Jalan & Siap Demo UAS (Tanpa Perlu Install Rust!)
 
-          Seluruh data master, 3 akun *decision maker*, penilaian simulasi global, dokumen Visio E2E (\`.vsdx\`), Excel (\`.xlsx\` 588 rumus), dan slide presentasi (\`.pptx\` & \`.pdf\`) **sudah tergabung penuh di dalam satu paket**:
+          Seluruh data master, 3 akun *decision maker*, penilaian simulasi global, **Laporan Lengkap (`.pdf` & `.docx`)**, dokumen Visio E2E (\`.vsdx\`), Excel (\`.xlsx\` 597 rumus — Metode Borda Modul 7 GDSS), dan slide presentasi (\`.pptx\` & \`.pdf\`) **sudah tergabung penuh di dalam satu paket**:
 
           #### 1. Windows 10 / 11 (\`x86_64\`) — Unduh Langsung
           - **Direct Download (Latest):** [\`gdss-siem-windows-x86_64.zip\`](https://github.com/${{ github.repository }}/releases/latest/download/gdss-siem-windows-x86_64.zip) *(identik dengan \`gdss-siem-${TAG}-windows-x86_64.zip\`)*
@@ -126,7 +126,7 @@ jobs:
           2. Klik dua kali **\`start.bat\`** -> otomatis menyalakan database (Firebase Emulator + *Firestore Mirror Lokal Terpadu*), menyinkronkan data global 3 DM, dan membuka **\`http://127.0.0.1:3000\`** di browser!
           3. Peluncur tambahan siap klik di dalam folder:
              - **\`demo-siap-voting.bat\`**: muat 3/3 penilaian DM (tinggal login CISO -> klik **Proses voting Borda**).
-             - **\`demo-hasil-konsensus.bat\`**: muat lengkap sampai hasil konsensus selesai (**Wazuh 10 poin**).
+             - **\`demo-hasil-konsensus.bat\`**: muat lengkap sampai hasil konsensus selesai (**Wazuh: Nilai Borda 0,3269 · Poin 1195,07**).
              - **\`reset-data.bat\`**: kosongkan ke 0/3 untuk demo pengisian dari nol.
              - **\`start-offline.bat\`**: mode instan <1 detik tanpa Java / Firebase CLI.
              - **\`cek-audit-perhitungan.bat\`**: cetak tabel audit matematis ROC + SAW + Borda di terminal.

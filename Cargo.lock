@@ -655,7 +655,7 @@ dependencies = [
 
 [[package]]
 name = "gdss-siem"
-version = "0.1.0"
+version = "1.4.0"
 dependencies = [
  "axum",
  "chrono",

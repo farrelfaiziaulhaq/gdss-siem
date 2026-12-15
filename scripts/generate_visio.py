@@ -427,11 +427,11 @@ def build_page_1_swimlane() -> DiagramPage:
 
     s10 = p.add_box(8.62, 1.34, 2.25, 1.30, "10. Eksekusi Voting", ["Hanya CISO (Level 3)", "Setelah 3/3 DM selesai"], "#251E18", "#F6C97A", header_tag="KHUSUS CISO", tag_color="#F6C97A")
     s11 = p.add_box(8.62, 4.70, 2.25, 1.30, "11. Gerbang RBAC Server", ["Cek semua_selesai == true", "Cek user.level == 3 (CISO)"], "#251E28", "#F6C97A", header_tag="proses_konsensus()", tag_color="#F6C97A")
-    s12 = p.add_box(8.62, 6.38, 2.25, 1.30, "12. Voting Borda Count", ["Poin = m - r (4, 3, 2, 1, 0)", "Seri -> ikut ranking CISO"], "#1E2646", "#F6C97A", header_tag="gdss::borda()", tag_color="#F6C97A")
+    s12 = p.add_box(8.62, 6.38, 2.25, 1.30, "12. Borda Modul 7 GDSS", ["Bobot W = 5, 4, 3, 2, 1", "Poin = Σ(SAW×W), Nilai = P/ΣP"], "#1E2646", "#F6C97A", header_tag="gdss::borda()", tag_color="#F6C97A")
     s13 = p.add_box(8.62, 8.08, 2.25, 1.42, "13. Kunci & Catat Hasil", ["Tulis konsensus/{sesi_id}", "Kunci permanen form nilai"], "#10262B", "#34D399", header_tag="WRITE-LOCK DB", tag_color="#34D399")
 
-    s14 = p.add_box(11.30, 3.02, 4.10, 1.30, "14. Dasbor Hasil & Audit White-Box (/hasil)", ["Terbuka bagi SEMUA DM (CISO, SOC, Network Admin)", "Tabel Borda + ROC + Matriks X, R, W×R 4 desimal"], "#1B2544", "#F6C97A", header_tag="TRANSPARANSI PENUH", tag_color="#F6C97A")
-    s15 = p.add_box(11.30, 1.34, 4.10, 1.30, "15. Keputusan Konsensus Ditetapkan", ["Pemenang Simulasi: WAZUH (10/12 poin Borda)", "Tie-Break #2: Splunk ES (7p) unggul atas Zabbix (7p)"], "#262015", "#F6C97A", header_tag="KEPUTUSAN KELOMPOK", tag_color="#F6C97A")
+    s14 = p.add_box(11.30, 3.02, 4.10, 1.30, "14. Dasbor Hasil & Audit White-Box (/hasil)", ["Terbuka bagi SEMUA DM (CISO, SOC, Network Admin)", "Tabel Bobot Borda + Tabel Akhir GDSS + Matriks 4 desimal"], "#1B2544", "#F6C97A", header_tag="TRANSPARANSI PENUH", tag_color="#F6C97A")
+    s15 = p.add_box(11.30, 1.34, 4.10, 1.30, "15. Keputusan Konsensus Ditetapkan", ["Pemenang: WAZUH (Poin 1195,07 · Nilai Borda 0,3269)", "#2 Splunk ES (823,53 / 0,2253) > #3 Zabbix (753,50 / 0,2061)"], "#262015", "#F6C97A", header_tag="KEPUTUSAN KELOMPOK", tag_color="#F6C97A")
 
     p.add_arrow(4.32, 2.64, 4.32, 3.02, "", from_id=s1, to_id=s2)
     p.add_arrow(4.32, 4.32, 4.32, 4.70, "POST", from_id=s2, to_id=s3)
@@ -542,13 +542,13 @@ def build_page_3_erd() -> DiagramPage:
         "konsensus/{sesi_id}",
         [
             "PK,FK sesi_id : String (Relasi 1:1 ke sesi)",
-            "      metode : \"Borda count\"",
-            "      poin : Map<KodeAlt, u32>",
-            "      ranking : Array<KodeAlt>",
-            "      pemenang : KodeAlt (\"A1\" Wazuh)",
-            "      diproses_oleh & jabatan_pemroses",
-            "      diproses_pada : ISO-8601 WIB",
-            "      catatan : Penjelasan tie-breaker",
+            "      metode : \"Borda (Modul 7 GDSS)\"",
+            "      bobot_borda : [5, 4, 3, 2, 1]",
+            "      matriks_ranking : Map<Alt, Vec<f64>>",
+            "      poin & total_poin : f64 (3655,96)",
+            "      nilai_borda : Map<Alt, f64> (Σ=1,0000)",
+            "      pemenang : \"A1\" (Wazuh · 0,3269)",
+            "      diproses_oleh, diproses_pada, catatan",
         ],
         "#251F17", "#F6C97A", header_tag="ENTITAS / KOLEKSI 6 (HASIL)", tag_color="#F6C97A"
     )
@@ -636,18 +636,18 @@ def build_page_4_audit() -> DiagramPage:
         p.add_box(kx, 1.35, 2.92, 1.85, ttl, lines, "#131D35", "#34D399", header_tag=f"✓ {tag} · LULUS", tag_color="#34D399")
         kx += 3.06
 
-    # Baris tengah: Verifikasi matematis 3 DM -> Borda
+    # Baris tengah: Verifikasi matematis 3 DM -> Borda (Modul 7 GDSS)
     dm1 = p.add_box(
         0.45, 3.60, 3.55, 3.25,
         "DM 1 · CISO (Level 3)",
         [
             "Prioritas: C2 > C1 > C3 > C5 > C4",
             "Bobot ROC: 0,4567 | 0,2567 | 0,1567 | 0,09 | 0,04",
-            "#1 Wazuh (A1)       SAW = 0,9687 -> +4p",
-            "#2 Splunk ES (A2)   SAW = 0,7567 -> +3p",
-            "#3 Zabbix (A4)      SAW = 0,7267 -> +2p",
-            "#4 Elastic (A3)     SAW = 0,6690 -> +1p",
-            "#5 PRTG (A5)        SAW = 0,5476 -> +0p",
+            "#1 Wazuh (A1)       SAW = 96,87 (×5)",
+            "#2 Splunk ES (A2)   SAW = 75,67 (×4)",
+            "#3 Zabbix (A4)      SAW = 72,67 (×3)",
+            "#4 Elastic (A3)     SAW = 66,90 (×2)",
+            "#5 PRTG (A5)        SAW = 54,76 (×1)",
         ],
         "#1B223B", "#F6C97A", header_tag="HASIL SAW CISO", tag_color="#F6C97A"
     )
@@ -658,11 +658,11 @@ def build_page_4_audit() -> DiagramPage:
         [
             "Prioritas: C2 > C3 > C4 > C5 > C1",
             "Bobot ROC: 0,4567 | 0,2567 | 0,1567 | 0,09 | 0,04",
-            "#1 Wazuh (A1)       SAW = 0,9487 -> +4p",
-            "#2 Splunk ES (A2)   SAW = 0,9108 -> +3p",
-            "#3 Elastic (A3)     SAW = 0,8103 -> +2p",
-            "#4 Zabbix (A4)      SAW = 0,6575 -> +1p",
-            "#5 PRTG (A5)        SAW = 0,6520 -> +0p",
+            "#1 Wazuh (A1)       SAW = 94,87 (×5)",
+            "#2 Splunk ES (A2)   SAW = 91,08 (×4)",
+            "#3 Elastic (A3)     SAW = 81,03 (×3)",
+            "#4 Zabbix (A4)      SAW = 65,75 (×2)",
+            "#5 PRTG (A5)        SAW = 65,20 (×1)",
         ],
         "#162038", "#6366F1", header_tag="HASIL SAW SOC ANALYST"
     )
@@ -673,31 +673,31 @@ def build_page_4_audit() -> DiagramPage:
         [
             "Prioritas: C3 > C4 > C5 > C2 > C1",
             "Bobot ROC: 0,4567 | 0,2567 | 0,1567 | 0,09 | 0,04",
-            "#1 Zabbix (A4)      SAW = 0,8080 -> +4p",
-            "#2 Elastic (A3)     SAW = 0,7900 -> +3p",
-            "#3 Wazuh (A1)       SAW = 0,7880 -> +2p",
-            "#4 Splunk ES (A2)   SAW = 0,7827 -> +1p",
-            "#5 PRTG (A5)        SAW = 0,7100 -> +0p",
+            "#1 Zabbix (A4)      SAW = 80,80 (×5)",
+            "#2 Elastic (A3)     SAW = 79,00 (×4)",
+            "#3 Wazuh (A1)       SAW = 78,80 (×3)",
+            "#4 Splunk ES (A2)   SAW = 78,27 (×2)",
+            "#5 PRTG (A5)        SAW = 71,00 (×1)",
         ],
         "#162038", "#3B82F6", header_tag="HASIL SAW NETWORK ADMIN"
     )
 
     borda_box = p.add_box(
         12.05, 3.60, 3.50, 3.25,
-        "Konsensus Voting Borda",
+        "Borda Modul 7 GDSS (W = 5..1)",
         [
-            "JUARA #1: WAZUH = 4+4+2 = 10 Poin",
-            "#2 Splunk ES    = 3+3+1 =  7 Poin*",
-            "#3 Zabbix       = 2+1+4 =  7 Poin*",
-            "#4 Elastic      = 1+2+3 =  6 Poin",
-            "#5 PRTG         = 0+0+0 =  0 Poin",
-            "*Tie-Break CISO: Splunk (#2) > Zabbix (#3)",
-            "Status: 100% Cocok Rust & 588 Rumus Excel",
+            "#1 WAZUH     1195,07 -> 0,3269 (32,69%)",
+            "#2 Splunk ES  823,53 -> 0,2253 (22,53%)",
+            "#3 Zabbix     753,50 -> 0,2061 (20,61%)",
+            "#4 Elastic    692,90 -> 0,1895 (18,95%)",
+            "#5 PRTG       190,96 -> 0,0522 ( 5,22%)",
+            "Total Poin = 3655,96 · Σ Nilai = 1,0000",
+            "100% Cocok Modul 7, Rust & Excel Dinamis",
         ],
         "#262015", "#F6C97A", header_tag="KEPUTUSAN FINAL", tag_color="#F6C97A"
     )
 
-    p.add_arrow(11.60, 5.20, 12.05, 5.20, "Σ Poin", color="#F6C97A", from_id=dm3, to_id=borda_box)
+    p.add_arrow(11.60, 5.20, 12.05, 5.20, "Σ(SAW×W)", color="#F6C97A", from_id=dm3, to_id=borda_box)
     _ = (dm1, dm2)
 
     # Baris bawah: Bukti Audit Kode, Excel, E2E
@@ -716,10 +716,10 @@ def build_page_4_audit() -> DiagramPage:
         5.55, 7.25, 4.85, 2.30,
         "Verifikasi Silang 3 Sumber Independen",
         [
-            "• Unit Test Rust (src/gdss.rs): 4 test lulus (ROC, SAW, Borda, 3-DM Excel)",
-            "• CLI Verifier: gdss-siem --eval (cetak tabel audit ke terminal)",
-            "• Workbook Excel: docs/Perhitungan-GDSS-SIEM.xlsx (7 sheet, 588 rumus)",
-            "• Web White-Box: /hasil menampilkan matriks X, R, W×R hingga 4 desimal",
+            "• Unit Test Rust (src/gdss.rs): 5 test lulus (termasuk uji Modul 7 PDF)",
+            "• CLI Verifier: gdss-siem --eval (cetak Tabel 1 & Tabel 2 Modul 7)",
+            "• Workbook Excel: docs/Perhitungan-GDSS-SIEM.xlsx (7 sheet rumus aktif)",
+            "• Web White-Box: /hasil menampilkan Bobot Borda, Matriks Ranking & 4 desimal",
         ],
         "#11192E", "#34D399", header_tag="BUKTI AUDIT MATEMATIS", tag_color="#34D399"
     )
